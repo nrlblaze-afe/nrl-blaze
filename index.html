@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRL-BLAZE (#347) — National Robotics League 2026</title>
+  <meta name="description" content="Official engineering & competition website of Team NRL-BLAZE (#347) for the National Robotics League 2026 Nationals." />
+
+  <!-- Formal, clean engineering typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            blaze: {
+              500: '#ea580c',
+              600: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Subtle range slider styling */
+    input[type="range"].sim-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+    }
+    html:not(.dark) input[type="range"].sim-slider {
+      background: #cbd5e1;
+    }
+    input[type="range"].sim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ea580c;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- ========================================================================
+       NAVIGATION BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0b0f17]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Team Brand -->
+      <a href="#top" class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-orange-600 text-white font-heading font-extrabold text-sm flex items-center justify-center">
+          347
+        </div>
+        <div class="leading-tight">
+          <div class="font-heading font-bold text-sm tracking-tight">NRL-BLAZE</div>
+          <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">NRL Nationals 2026</div>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#overview" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">Overview</a>
+        <a href="#diagnostics" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">System Status</a>
+        <a href="#simulator" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">Simulator</a>
+        <a href="#subsystems" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">Subsystems</a>
+        <a href="#team" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">Team</a>
+        <a href="#jersey" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">Jersey</a>
+        <a href="#faq" class="px-3 py-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition">FAQ</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Toggle color theme">
+          Light Mode
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-lg border border-slate-300 dark:border-slate-700" aria-label="Open menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b0f17] px-4 py-3">
+      <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+        <a href="#overview" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Overview</a>
+        <a href="#diagnostics" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">System Status</a>
+        <a href="#simulator" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Simulator</a>
+        <a href="#subsystems" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Subsystems</a>
+        <a href="#team" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Team &amp; Mentors</a>
+        <a href="#jersey" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Jersey</a>
+        <a href="#faq" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">FAQ</a>
+        <a href="#guestbook" class="mob-link px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800/70">Cheer Wall</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6">
+
+    <!-- ======================================================================
+         1. HERO & COMPETITION COUNTDOWN
+         ====================================================================== -->
+    <section id="overview" class="py-14 sm:py-20 border-b border-slate-200 dark:border-slate-800">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> System Nominal
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/25 font-medium">
+              Team #347
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Dec 12–13, 2026 · 10:00 AM IST
+            </span>
+          </div>
+
+          <h1 class="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08]">
+            Team NRL-BLAZE
+            <span class="block text-orange-600 dark:text-orange-500 mt-1 text-2xl sm:text-3xl font-bold">
+              National Robotics League 2026
+            </span>
+          </h1>
+
+          <p class="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            We are a student robotics team competing at the National Robotics League (NRL) 2026 Nationals. Our competition robot runs on an ESP32-S3 Command Hub with custom C++ firmware (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">NRL_Blaze.cpp</code>), dual 1.3&quot; SH1106G OLED displays, a 4-sided 40-LED NeoPixel telemetry aura, and three instant-response servos.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#simulator" class="px-5 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition">
+              Test Hardware Simulator
+            </a>
+            <a href="#subsystems" class="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+              View Technical Specs
+            </a>
+            <a href="#faq" class="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">
+              Engineering FAQ (18)
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Competition Countdown & Match Day Reveal Notice -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Countdown to Nationals</span>
+              <span id="cdStatus" class="font-mono text-xs font-semibold text-orange-600 dark:text-orange-400">Dec 12 · 10:00 AM</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+                <div id="cdDays" class="font-heading font-extrabold text-2xl sm:text-3xl">00</div>
+                <div class="font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400 mt-0.5">Days</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+                <div id="cdHrs" class="font-heading font-extrabold text-2xl sm:text-3xl">00</div>
+                <div class="font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400 mt-0.5">Hours</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+                <div id="cdMin" class="font-heading font-extrabold text-2xl sm:text-3xl">00</div>
+                <div class="font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400 mt-0.5">Min</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-800/80">
+                <div id="cdSec" class="font-heading font-extrabold text-2xl sm:text-3xl text-orange-600 dark:text-orange-400">00</div>
+                <div class="font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400 mt-0.5">Sec</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Match Day Reveal Card (Logo & Robot kept under wraps) -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-heading font-bold text-sm">Logo &amp; Robot Reveal</h2>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                Match Day Suspense
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+              Both our official Team Crest and final competition robot build are kept under wraps until we arrive at the NRL 2026 Nationals arena on December 12–13.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60">
+                <div class="font-mono text-[10px] text-slate-500">ASSET 01</div>
+                <div class="font-semibold mt-0.5">Team Logo</div>
+                <div class="text-[11px] text-orange-600 dark:text-orange-400 mt-1">Revealing Dec 12</div>
+              </div>
+              <div class="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60">
+                <div class="font-mono text-[10px] text-slate-500">ASSET 02</div>
+                <div class="font-semibold mt-0.5">Robot Chassis</div>
+                <div class="text-[11px] text-orange-600 dark:text-orange-400 mt-1">Revealing Dec 12</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Technical Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 pt-8 border-t border-slate-200 dark:border-slate-800">
+        <div>
+          <div class="font-heading font-extrabold text-2xl">ESP32-S3</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Command Hub · 240 MHz</div>
+        </div>
+        <div>
+          <div class="font-heading font-extrabold text-2xl">46 LEDs</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">40 Base + 6 Headlights</div>
+        </div>
+        <div>
+          <div class="font-heading font-extrabold text-2xl">2× SH1106G</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">1.3&quot; OLEDs on I2C 0</div>
+        </div>
+        <div>
+          <div class="font-heading font-extrabold text-2xl">7 Subsystems</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">2 OpModes (Red &amp; Blue)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. SYSTEM NOMINAL & PRE-MATCH DIAGNOSTICS
+         ====================================================================== -->
+    <section id="diagnostics" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Pre-Match Telemetry</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">System Nominal &amp; Diagnostics</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Live checklist of all hardware buses, power rails, and firmware tasks on the Command Hub.</p>
+        </div>
+        <button id="runDiagBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition self-start sm:self-auto">
+          Run Pre-Match Self-Test
+        </button>
+      </div>
+
+      <!-- 9 Hardware Checks -->
+      <div id="diagGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6"></div>
+
+      <!-- Serial Output Log -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-200 p-4">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
+          <span class="font-mono text-xs text-slate-400">ESP32-S3 Serial Output (115200 baud)</span>
+          <span id="diagStatus" class="font-mono text-[11px] text-emerald-400">STATUS: ALL NOMINAL</span>
+        </div>
+        <div id="serialLog" class="h-32 overflow-y-auto font-mono text-xs space-y-1 leading-relaxed text-slate-300">
+          <div><span class="text-slate-500">[00:00.12]</span> Command Hub initialized (ESP32-S3 @ 240 MHz)</div>
+          <div><span class="text-slate-500">[00:00.40]</span> FreeRTOS Core 1: idleAuraTask started on DIGITAL_D2 (40 LEDs)</div>
+          <div><span class="text-slate-500">[00:00.80]</span> I2C 0 (SDA=47, SCL=48) ready — LSM6DSOX IMU &amp; Dual SH1106G (0x3C)</div>
+          <div><span class="text-slate-500">[00:01.02]</span> OpModes registered from NRL_Blaze.cpp: NRL_RED, NRL_BLUE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. INTERACTIVE HARDWARE SIMULATOR (FOR JUDGES & TESTING)
+         ====================================================================== -->
+    <section id="simulator" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Interactive Firmware Demo</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">OLED Eyes, NeoPixels &amp; Servo Simulator</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Mirrors the exact behavior of <code class="font-mono text-xs">NRL_Blaze.cpp</code>. Use sliders or <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-xs">W A S D</kbd> keys.
+          </p>
+        </div>
+
+        <!-- OpMode Selector -->
+        <div class="inline-flex flex-wrap gap-1 p-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <button data-opmode="IDLE" class="op-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium text-slate-600 dark:text-slate-400">IDLE</button>
+          <button data-opmode="NRL_RED" class="op-btn px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-red-600 text-white">NRL_RED</button>
+          <button data-opmode="NRL_BLUE" class="op-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium text-slate-600 dark:text-slate-400">NRL_BLUE</button>
+          <button data-opmode="ENDGAME" class="op-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium text-slate-600 dark:text-slate-400">ENDGAME (10s)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: OLED Displays & Top-Down Chassis -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Dual SH1106G OLEDs -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 p-3">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="font-mono text-[10px] text-slate-400">LEFT OLED · SH1106G (0x3C)</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+              </div>
+              <canvas id="oledLeft" width="256" height="128" class="w-full aspect-[2/1] rounded bg-black block"></canvas>
+            </div>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 p-3">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="font-mono text-[10px] text-slate-400">RIGHT OLED · SH1106G (0x3C)</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+              </div>
+              <canvas id="oledRight" width="256" height="128" class="w-full aspect-[2/1] rounded bg-black block"></canvas>
+            </div>
+          </div>
+
+          <!-- Top-Down 4-Sided NeoPixel & Servo Chassis -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 p-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+              <span class="font-mono text-[11px] text-slate-300">Top-Down Chassis · 40-LED 4-Side Base (D2) + 6 Headlights (D3/D1)</span>
+              <span id="simStateBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-200">NRL_RED · CALM</span>
+            </div>
+            <canvas id="chassisCanvas" width="520" height="320" class="w-full aspect-[520/320] rounded-lg bg-[#050811] block"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: Virtual Gamepad Controls -->
+        <div class="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 flex flex-col justify-between gap-5">
+          <div class="space-y-5">
+            <div class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Gamepad1 Controls</div>
+
+            <!-- Drive Sticks -->
+            <div class="space-y-3.5 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span>Left-Y Throttle (W/S)</span>
+                  <span id="valLeftY" class="font-semibold">0.00</span>
+                </div>
+                <input type="range" id="simLeftY" min="-1" max="1" step="0.05" value="0" class="sim-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span>Right-X Turn / Pupil Gaze (A/D)</span>
+                  <span id="valRightX" class="font-semibold">0.00</span>
+                </div>
+                <input type="range" id="simRightX" min="-1" max="1" step="0.05" value="0" class="sim-slider" />
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="simBlinkBtn" type="button" class="flex-1 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Trigger Blink</button>
+                <button id="simResetBtn" type="button" class="flex-1 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Center Sticks</button>
+              </div>
+            </div>
+
+            <!-- Servo Controls -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <div>
+                  <div class="font-mono text-[10px] text-slate-500 dark:text-slate-400">ARM · SERVO_1 (GPIO 39)</div>
+                  <div class="font-semibold text-sm"><span id="hudArm">0</span>°</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button data-servo="arm" data-angle="0" class="srv-btn px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">UP 0°</button>
+                  <button data-servo="arm" data-angle="69" class="srv-btn px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">DOWN 69°</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <div>
+                  <div class="font-mono text-[10px] text-slate-500 dark:text-slate-400">GRIPPER · SERVO_2 (GPIO 40)</div>
+                  <div class="font-semibold text-sm"><span id="hudGrip">100</span>°</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button data-servo="grip" data-angle="90" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">90°</button>
+                  <button data-servo="grip" data-angle="100" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">100°</button>
+                  <button data-servo="grip" data-angle="120" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">120°</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <div>
+                  <div class="font-mono text-[10px] text-slate-500 dark:text-slate-400">BAY · SERVO_3 (GPIO 41)</div>
+                  <div class="font-semibold text-sm"><span id="hudBay">75</span>°</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button data-servo="bay" data-angle="0" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">0°</button>
+                  <button data-servo="bay" data-angle="55" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">55°</button>
+                  <button data-servo="bay" data-angle="75" class="srv-btn px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-orange-600 hover:text-white transition">75°</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Telemetry Readout -->
+          <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs grid grid-cols-2 gap-y-1.5">
+            <div>moveMag: <span id="hudMag" class="font-semibold">0.00</span></div>
+            <div>eyeMood: <span id="hudEyeMood" class="font-semibold text-orange-600 dark:text-orange-400">CALM</span></div>
+            <div>strobeMs: <span id="hudStrobe" class="font-semibold">OFF</span></div>
+            <div>i2c0Bus: <span class="font-semibold text-emerald-600 dark:text-emerald-400">400 kHz</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. 7-SUBSYSTEM HARDWARE ARCHITECTURE
+         ====================================================================== -->
+    <section id="subsystems" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Hardware &amp; Pinout</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">7 Robot Subsystems</h2>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="subFilters">
+          <button data-sub="all" class="sub-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-orange-600 text-white">All (7)</button>
+          <button data-sub="drive" class="sub-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700">Drive</button>
+          <button data-sub="servo" class="sub-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700">Servos</button>
+          <button data-sub="visual" class="sub-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700">Visuals</button>
+        </div>
+      </div>
+
+      <div id="subsystemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         5. TEAM ROSTER & MENTORS
+         ====================================================================== -->
+    <section id="team" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="mb-8">
+        <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Team #347</div>
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl">Crew &amp; Mentors</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Our 3-member student squad and 2 project mentors preparing for NRL 2026 Nationals.</p>
+      </div>
+
+      <!-- Student Squad -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+        <div class="rounded-xl border-2 border-orange-500/60 bg-white dark:bg-slate-900/70 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-orange-600 text-white">#07</span>
+            <span class="font-mono text-[11px] text-orange-600 dark:text-orange-400 font-semibold">Team Captain &amp; Driver</span>
+          </div>
+          <h3 class="font-heading font-bold text-xl">Nithin</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Confirmed primary driver and team captain. Leads match strategy, driver practice, and TeleOp execution across both Red and Blue alliances.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">#347</span>
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Role TBA</span>
+          </div>
+          <h3 class="font-heading font-bold text-xl">Karthika</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Core student engineer contributing to robot assembly, testing, and competition readiness. Final match-day role to be confirmed.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">#347</span>
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Role TBA</span>
+          </div>
+          <h3 class="font-heading font-bold text-xl">Rejina</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Core student engineer supporting hardware integration, documentation, and Nationals preparation. Final match-day role to be confirmed.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mentors -->
+      <div class="font-mono text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Project Mentors</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-lg bg-slate-900 dark:bg-slate-800 text-white font-heading font-bold flex items-center justify-center shrink-0">PC</div>
+          <div>
+            <div class="font-mono text-[11px] text-orange-600 dark:text-orange-400">Project Mentor</div>
+            <h3 class="font-heading font-bold text-lg">Prajwal C</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mentors ESP32-S3 firmware architecture, I2C/NeoPixel integration, and competition testing.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-lg bg-slate-900 dark:bg-slate-800 text-white font-heading font-bold flex items-center justify-center shrink-0">VC</div>
+          <div>
+            <div class="font-mono text-[11px] text-orange-600 dark:text-orange-400">Project Mentor</div>
+            <h3 class="font-heading font-bold text-lg">Vignesh C</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mentors mechanical reliability, hardware integration, and Nationals readiness.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. OFFICIAL NATIONALS JERSEY (4-VIEW REPO IMAGE LOADER)
+         ====================================================================== -->
+    <section id="jersey" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: 4-View Image Stage -->
+        <div class="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Official Team Kit · #347</span>
+            <div class="flex gap-1">
+              <button data-jview="front" class="jv-btn px-2.5 py-1 rounded text-xs font-mono font-semibold bg-orange-600 text-white">Front</button>
+              <button data-jview="back" class="jv-btn px-2.5 py-1 rounded text-xs font-mono font-medium border border-slate-300 dark:border-slate-700">Back</button>
+              <button data-jview="left" class="jv-btn px-2.5 py-1 rounded text-xs font-mono font-medium border border-slate-300 dark:border-slate-700">Left</button>
+              <button data-jview="right" class="jv-btn px-2.5 py-1 rounded text-xs font-mono font-medium border border-slate-300 dark:border-slate-700">Right</button>
+            </div>
+          </div>
+
+          <div id="jerseyStage" class="min-h-[320px] rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-4">
+            <!-- Loads front.jpeg / back.jpeg / left.jpeg / right.jpeg automatically -->
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span id="jerseyCaption" class="font-mono text-xs text-slate-500 dark:text-slate-400">Front View · front.jpeg</span>
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Preview Local Image
+              <input id="jerseyUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Design Notes -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400">Team Identity</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">The Phoenix Nationals Jersey</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Our Nationals jersey combines a matte-black base with cyan and orange circuit accents and rising flames along the hem. We chose the phoenix because robotics is built on iteration—every failed test, wiring fix, and rebuild makes the robot stronger.
+          </p>
+          <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 pt-2">
+            <li><strong class="text-slate-900 dark:text-white">Front:</strong> Team number <span class="font-mono">347</span> on the right chest and the NRL-BLAZE crest on the left.</li>
+            <li><strong class="text-slate-900 dark:text-white">Back:</strong> Full-wingspan phoenix across the shoulders above individual player numbers (e.g., <span class="font-mono">07 NITIN</span>).</li>
+            <li><strong class="text-slate-900 dark:text-white">Sleeves:</strong> Amazon Future Engineer on the left sleeve and National Robotics League on the right sleeve.</li>
+          </ul>
+          <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400 pt-2">
+            Place <code>front.jpeg</code>, <code>back.jpeg</code>, <code>left.jpeg</code>, and <code>right.jpeg</code> alongside <code>index.html</code> in your GitHub repository to display all four photos automatically.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. ENGINEERING FAQ (18 DETAILED QUESTIONS)
+         ====================================================================== -->
+    <section id="faq" class="py-16 border-b border-slate-200 dark:border-slate-800 scroll-mt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Technical Documentation</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">Engineering &amp; Team FAQ</h2>
+        </div>
+        <input id="faqSearch" type="search" placeholder="Search 18 FAQs (e.g. I2C, NeoPixel, Servo)..." class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:border-orange-500" />
+      </div>
+
+      <div id="faqList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ======================================================================
+         8. SUPPORTER NOTES / CHEER WALL
+         ====================================================================== -->
+    <section id="guestbook" class="py-16 scroll-mt-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5">
+          <div class="font-mono text-xs uppercase tracking-wider text-orange-600 dark:text-orange-400 mb-1">Supporters</div>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl mb-2">Leave a Note for Team #347</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">Send a message of support to Nithin, Karthika, Rejina, and our mentors ahead of December 12–13.</p>
+
+          <form id="cheerForm" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="cheerName" type="text" required maxlength="30" placeholder="Your Name *" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-orange-500" />
+              <input id="cheerCity" type="text" maxlength="25" placeholder="City / School" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-orange-500" />
+            </div>
+            <textarea id="cheerMsg" rows="2" required maxlength="140" placeholder="Write a message for the team..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-orange-500 resize-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition">
+              Post Message
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div id="cheerWall" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 px-4 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="font-mono">© 2026 Team NRL-BLAZE (#347) · National Robotics League 2026</div>
+      <div class="font-mono">Squad: Nithin, Karthika, Rejina · Mentors: Prajwal C &amp; Vignesh C</div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       COMPACT ENGINEERING HELPER WIDGET (TIPS & QUICK SPECS)
+       ======================================================================== -->
+  <div class="fixed bottom-5 right-5 z-50">
+    <button id="helperBtn" type="button" class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg border border-slate-700 dark:border-slate-300 flex items-center gap-2 hover:opacity-90 transition">
+      <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+      Robot Notes &amp; Tips
+    </button>
+  </div>
+
+  <div id="helperDrawer" class="hidden fixed bottom-18 right-5 z-50 w-80 sm:w-96 max-w-[calc(100vw-2.5rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-4" style="bottom: 4.5rem;">
+    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200 dark:border-slate-800">
+      <span class="font-heading font-bold text-sm">NRL-BLAZE #347 — Engineering Notes</span>
+      <div class="flex items-center gap-2">
+        <button id="nextTipBtn" type="button" class="px-2.5 py-1 rounded bg-orange-600 text-white text-[11px] font-medium hover:bg-orange-700 transition">Next Tip</button>
+        <button id="closeHelperBtn" type="button" class="text-slate-400 hover:text-slate-200 text-sm px-1">✕</button>
+      </div>
+    </div>
+    <div id="helperLog" class="h-44 overflow-y-auto space-y-2 text-xs mb-3 pr-1">
+      <div class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+        Ask about our hardware design or click <strong>Next Tip</strong> for build and match-day notes from Team #347.
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="eyes">Hawk Eyes</button>
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="leds">46 LEDs</button>
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="i2c">I2C Bus</button>
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="servos">Servos</button>
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="alliance">Red/Blue</button>
+      <button class="h-ask px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] font-mono hover:bg-slate-100 dark:hover:bg-slate-800" data-q="team">Team</button>
+    </div>
+  </div>
+
+  <!-- Simple Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT LOGIC
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const safeRun = (name, fn) => {
+        try { fn(); } catch (err) { console.warn(`[NRL-BLAZE ${name}]`, err); }
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+      }
+
+      /* ----------------------------------------------------------------------
+         1. THEME TOGGLE & MOBILE NAV
+         ---------------------------------------------------------------------- */
+      safeRun('NavAndTheme', () => {
+        const html = document.documentElement;
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+          const isDark = html.classList.toggle('dark');
+          themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        });
+
+        const mobBtn = document.getElementById('mobileMenuBtn');
+        const mobMenu = document.getElementById('mobileMenu');
+        mobBtn.addEventListener('click', () => mobMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mob-link').forEach(a => {
+          a.addEventListener('click', () => mobMenu.classList.add('hidden'));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         2. LIVE COUNTDOWN (DEC 12–13, 2026 · 10:00 AM IST)
+         ---------------------------------------------------------------------- */
+      safeRun('Countdown', () => {
+        const target = new Date('2026-12-12T10:00:00+05:30').getTime();
+        const eventEnd = new Date('2026-12-13T20:00:00+05:30').getTime();
+        const statusEl = document.getElementById('cdStatus');
+
+        function tick() {
+          const now = Date.now();
+          const diff = Math.max(0, target - now);
+          document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+          document.getElementById('cdHrs').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+          document.getElementById('cdMin').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+          document.getElementById('cdSec').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+          if (diff === 0 && statusEl) {
+            statusEl.textContent = now <= eventEnd ? 'LIVE NOW' : 'EVENT COMPLETE';
+          }
+        }
+        tick();
+        setInterval(tick, 1000);
+      });
+
+      /* ----------------------------------------------------------------------
+         3. SYSTEM NOMINAL DIAGNOSTICS CHECKLIST
+         ---------------------------------------------------------------------- */
+      safeRun('Diagnostics', () => {
+        const CHECKS = [
+          { name: 'Battery Rail', val: '11.4 V', detail: '3S LiPo Nominal' },
+          { name: 'ESP32-S3 CPU', val: '240 MHz', detail: 'Dual Core · FreeRTOS' },
+          { name: 'I2C 0 Bus', val: '400 kHz', detail: 'SDA=47, SCL=48 (IMU + Eyes)' },
+          { name: 'I2C 1 Bus', val: 'Dedicated', detail: 'GPIO 6/7 (Onboard Hub OLED)' },
+          { name: 'ESP-NOW Radio', val: '1.2 ms', detail: 'Driver Station Link Active' },
+          { name: '46 NeoPixels', val: 'Brightness 120', detail: '40 Base (D2) + 6 Headlights' },
+          { name: '3× HexaServos', val: 'settleMs = 0', detail: 'GPIO 39 / 40 / 41' },
+          { name: 'TankDrive', val: 'Ready', detail: 'L: 5/10 (flipped) · R: 11/12' },
+          { name: 'Thread Safety', val: 'ledMutex OK', detail: 'Core 1 IdleAura Sync' }
+        ];
+
+        const grid = document.getElementById('diagGrid');
+        const cards = [];
+        CHECKS.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 transition-colors';
+          div.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">${c.name}</span>
+              <span class="diag-pill font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">OK</span>
+            </div>
+            <div class="font-heading font-bold text-lg mt-1">${c.val}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${c.detail}</div>
+          `;
+          grid.appendChild(div);
+          cards.push({ el: div, pill: div.querySelector('.diag-pill'), data: c });
+        });
+
+        const log = document.getElementById('serialLog');
+        const status = document.getElementById('diagStatus');
+        let testing = false;
+
+        document.getElementById('runDiagBtn').addEventListener('click', () => {
+          if (testing) return;
+          testing = true;
+          status.textContent = 'STATUS: RUNNING SELF-TEST...';
+          status.className = 'font-mono text-[11px] text-amber-400';
+
+          cards.forEach((item, i) => {
+            setTimeout(() => {
+              item.el.classList.add('border-orange-500');
+              item.pill.textContent = 'CHECK';
+              const row = document.createElement('div');
+              row.innerHTML = `<span class="text-slate-500">[TEST 0${i + 1}/09]</span> ${item.data.name} (${item.data.val}) -> <span class="text-emerald-400">PASS</span>`;
+              log.appendChild(row);
+              log.scrollTop = log.scrollHeight;
+
+              setTimeout(() => {
+                item.el.classList.remove('border-orange-500');
+                item.pill.textContent = 'PASS';
+                if (i === cards.length - 1) {
+                  status.textContent = 'STATUS: ALL NOMINAL';
+                  status.className = 'font-mono text-[11px] text-emerald-400';
+                  showToast('Pre-match self-test passed (9/9)');
+                  testing = false;
+                }
+              }, 180);
+            }, i * 160);
+          });
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. INTERACTIVE HARDWARE SIMULATOR (SH1106G EYES + 4-SIDE NEOPIXELS)
+         ---------------------------------------------------------------------- */
+      safeRun('Simulator', () => {
+        const ctxL = document.getElementById('oledLeft').getContext('2d');
+        const ctxR = document.getElementById('oledRight').getContext('2d');
+        const chCtx = document.getElementById('chassisCanvas').getContext('2d');
+
+        let opMode = 'NRL_RED';
+        let leftY = 0, rightX = 0;
+        let armDeg = 0, gripDeg = 100, bayDeg = 75;
+        let blinkVal = 0, blinkClosing = false, nextBlink = performance.now() + 2200;
+        let rainbowHue = 0, wheelOffset = 0;
+        let endgameStart = performance.now(), lastStrobe = 0, strobeOn = true;
+
+        const leftYEl = document.getElementById('simLeftY');
+        const rightXEl = document.getElementById('simRightX');
+
+        function setOpMode(m) {
+          opMode = m;
+          if (m === 'ENDGAME') endgameStart = performance.now();
+          document.querySelectorAll('.op-btn').forEach(b => {
+            b.className = 'op-btn px-3 py-1.5 rounded-md text-xs font-mono font-medium text-slate-600 dark:text-slate-400';
+            if (b.dataset.opmode === m) {
+              if (m === 'NRL_RED') b.className = 'op-btn px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-red-600 text-white';
+              else if (m === 'NRL_BLUE') b.className = 'op-btn px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-blue-600 text-white';
+              else if (m === 'ENDGAME') b.className = 'op-btn px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-amber-500 text-slate-950';
+              else b.className = 'op-btn px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-slate-800 text-white';
+            }
+          });
+        }
+        document.querySelectorAll('.op-btn').forEach(b => b.addEventListener('click', () => setOpMode(b.dataset.opmode)));
+
+        leftYEl.addEventListener('input', () => {
+          leftY = parseFloat(leftYEl.value);
+          document.getElementById('valLeftY').textContent = leftY.toFixed(2);
+        });
+        rightXEl.addEventListener('input', () => {
+          rightX = parseFloat(rightXEl.value);
+          document.getElementById('valRightX').textContent = rightX.toFixed(2);
+        });
+        document.getElementById('simBlinkBtn').addEventListener('click', () => { blinkClosing = true; });
+        document.getElementById('simResetBtn').addEventListener('click', () => {
+          leftY = 0; rightX = 0; leftYEl.value = 0; rightXEl.value = 0;
+          document.getElementById('valLeftY').textContent = '0.00';
+          document.getElementById('valRightX').textContent = '0.00';
+        });
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+          if (e.target.matches('input, textarea')) return;
+          keys[e.key.toLowerCase()] = true;
+        });
+        window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+        document.querySelectorAll('.srv-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = btn.dataset.servo, a = parseInt(btn.dataset.angle, 10);
+            if (s === 'arm') { armDeg = a; document.getElementById('hudArm').textContent = a; }
+            if (s === 'grip') { gripDeg = a; document.getElementById('hudGrip').textContent = a; }
+            if (s === 'bay') { bayDeg = a; document.getElementById('hudBay').textContent = a; }
+          });
+        });
+
+        function drawHawkEye(ctx, gazeX, gazeY, blink, mood) {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.fillStyle = '#02060D';
+          ctx.fillRect(0, 0, 128, 64);
+
+          if (opMode === 'IDLE') {
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(14, 34); ctx.lineTo(64, 37); ctx.lineTo(114, 34); ctx.stroke();
+            return;
+          }
+
+          let browDrop = 0, lowerLift = 0, pupilR = 10;
+          if (mood === 'FAST') { browDrop = 6; lowerLift = 5; pupilR = 8; }
+          if (mood === 'FURY') { browDrop = 9; lowerLift = 8; pupilR = 6; }
+
+          const topEdge = 9 + browDrop + blink * 26;
+          const topMid = 17 + browDrop + blink * 20;
+          const botEdge = 56 - lowerLift - blink * 20;
+          const botMid = 52 - lowerLift - blink * 16;
+
+          if (blink >= 0.94) {
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(8, 33); ctx.lineTo(64, 36); ctx.lineTo(120, 33); ctx.stroke();
+            return;
+          }
+
+          ctx.fillStyle = '#38BDF8';
+          ctx.beginPath(); ctx.roundRect(7, 9, 114, 46, 18); ctx.fill();
+
+          const px = 64 + gazeX, py = 34 + gazeY;
+          ctx.strokeStyle = '#02060D'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#02060D';
+          ctx.beginPath(); ctx.arc(px, py, pupilR, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(px - 3.5, py - 3.5, 2.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#02060D';
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(128, 0); ctx.lineTo(128, topEdge); ctx.lineTo(64, topMid); ctx.lineTo(0, topEdge);
+          ctx.closePath(); ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 64); ctx.lineTo(128, 64); ctx.lineTo(128, botEdge); ctx.lineTo(64, botMid); ctx.lineTo(0, botEdge);
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(7, topEdge - 3.5); ctx.lineTo(64, topMid - 3.5); ctx.lineTo(121, topEdge - 3.5); ctx.stroke();
+        }
+
+        function drawChassis(headColor, auraColors) {
+          const w = 520, h = 320;
+          chCtx.clearRect(0, 0, w, h);
+
+          // Subtle engineering grid
+          chCtx.strokeStyle = 'rgba(148,163,184,0.08)';
+          chCtx.lineWidth = 1;
+          for (let x = 0; x < w; x += 26) { chCtx.beginPath(); chCtx.moveTo(x, 0); chCtx.lineTo(x, h); chCtx.stroke(); }
+          for (let y = 0; y < h; y += 26) { chCtx.beginPath(); chCtx.moveTo(0, y); chCtx.lineTo(w, y); chCtx.stroke(); }
+
+          const cx = 260, cy = 165, cw = 210, ch = 148;
+
+          // Axles
+          chCtx.strokeStyle = '#334155';
+          chCtx.lineWidth = 6;
+          [cy - 37, cy + 37].forEach((ay) => {
+            chCtx.beginPath(); chCtx.moveTo(cx - cw / 2 - 26, ay); chCtx.lineTo(cx + cw / 2 + 26, ay); chCtx.stroke();
+          });
+
+          // 4 Outer Wheels (clear of the 4-sided NeoPixel strip)
+          wheelOffset = (wheelOffset + (leftY * 4 + 0.35)) % 14;
+          const drawWheel = (wx, wy) => {
+            chCtx.fillStyle = '#0F172A';
+            chCtx.strokeStyle = '#64748B';
+            chCtx.lineWidth = 2;
+            chCtx.beginPath(); chCtx.roundRect(wx, wy, 26, 62, 5); chCtx.fill(); chCtx.stroke();
+            chCtx.strokeStyle = 'rgba(148,163,184,0.45)';
+            for (let ty = wy + (wheelOffset + 14) % 14; ty < wy + 60; ty += 14) {
+              chCtx.beginPath(); chCtx.moveTo(wx + 3, ty); chCtx.lineTo(wx + 23, ty); chCtx.stroke();
+            }
+          };
+          drawWheel(cx - cw / 2 - 50, cy - 68);
+          drawWheel(cx - cw / 2 - 50, cy + 6);
+          drawWheel(cx + cw / 2 + 24, cy - 68);
+          drawWheel(cx + cw / 2 + 24, cy + 6);
+
+          // 40 Base NeoPixels on all 4 sides (12 front, 8 right, 12 back, 8 left)
+          const pad = 12;
+          const perim = [];
+          for (let i = 0; i < 12; i++) perim.push([cx - cw / 2 + (i + 0.5) * (cw / 12), cy - ch / 2 - pad]);
+          for (let i = 0; i < 8; i++) perim.push([cx + cw / 2 + pad, cy - ch / 2 + (i + 0.5) * (ch / 8)]);
+          for (let i = 0; i < 12; i++) perim.push([cx + cw / 2 - (i + 0.5) * (cw / 12), cy + ch / 2 + pad]);
+          for (let i = 0; i < 8; i++) perim.push([cx - cw / 2 - pad, cy + ch / 2 - (i + 0.5) * (ch / 8)]);
+
+          chCtx.strokeStyle = auraColors[0] === '#111827' ? 'rgba(255,255,255,0.06)' : auraColors[0];
+          chCtx.globalAlpha = 0.2;
+          chCtx.lineWidth = 7;
+          chCtx.beginPath();
+          chCtx.roundRect(cx - cw / 2 - pad, cy - ch / 2 - pad, cw + pad * 2, ch + pad * 2, 14);
+          chCtx.stroke();
+          chCtx.globalAlpha = 1;
+
+          perim.forEach(([x, y], i) => {
+            const col = auraColors[i];
+            chCtx.fillStyle = col;
+            chCtx.shadowColor = col;
+            chCtx.shadowBlur = col === '#111827' ? 0 : 10;
+            chCtx.beginPath(); chCtx.arc(x, y, 4.1, 0, Math.PI * 2); chCtx.fill();
+          });
+          chCtx.shadowBlur = 0;
+
+          // Chassis Frame
+          chCtx.fillStyle = '#0F172A';
+          chCtx.strokeStyle = '#EA580C';
+          chCtx.lineWidth = 2;
+          chCtx.beginPath(); chCtx.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 14); chCtx.fill(); chCtx.stroke();
+
+          // 6 Headlights (3 Left + 3 Right)
+          const drawHead = (startX) => {
+            for (let i = 0; i < 3; i++) {
+              chCtx.fillStyle = headColor;
+              chCtx.shadowColor = headColor;
+              chCtx.shadowBlur = headColor === '#1E293B' ? 0 : 10;
+              chCtx.beginPath(); chCtx.arc(startX + i * 14, cy - ch / 2 + 12, 4.2, 0, Math.PI * 2); chCtx.fill();
+            }
+            chCtx.shadowBlur = 0;
+          };
+          drawHead(cx - 82);
+          drawHead(cx + 54);
+
+          // Arm & Gripper
+          const armExt = 24 + (armDeg / 69) * 38;
+          chCtx.strokeStyle = '#F97316'; chCtx.lineWidth = 5.5;
+          chCtx.beginPath(); chCtx.moveTo(cx, cy - 10); chCtx.lineTo(cx, cy - ch / 2 - armExt); chCtx.stroke();
+          const gripSpread = 8 + ((gripDeg - 90) / 30) * 18;
+          chCtx.strokeStyle = '#38BDF8'; chCtx.lineWidth = 3;
+          chCtx.beginPath();
+          chCtx.moveTo(cx - gripSpread, cy - ch / 2 - armExt - 14);
+          chCtx.lineTo(cx - gripSpread * 0.5, cy - ch / 2 - armExt);
+          chCtx.lineTo(cx + gripSpread * 0.5, cy - ch / 2 - armExt);
+          chCtx.lineTo(cx + gripSpread, cy - ch / 2 - armExt - 14);
+          chCtx.stroke();
+
+          // Rear Bay Gate
+          const bayOpen = (75 - bayDeg) / 75;
+          chCtx.strokeStyle = '#FACC15'; chCtx.lineWidth = 4;
+          chCtx.beginPath();
+          chCtx.moveTo(cx - 40, cy + ch / 2 - 14);
+          chCtx.lineTo(cx + 40 - bayOpen * 22, cy + ch / 2 - 14 + bayOpen * 16);
+          chCtx.stroke();
+
+          // Label
+          chCtx.fillStyle = '#E2E8F0';
+          chCtx.font = '600 12px "JetBrains Mono", monospace';
+          chCtx.textAlign = 'center';
+          chCtx.fillText('ESP32-S3 // TEAM #347', cx, cy + 5);
+        }
+
+        function loop(now) {
+          if (keys['w']) leftY = 0.85;
+          else if (keys['s']) leftY = -0.85;
+          if (keys['a']) rightX = -0.85;
+          else if (keys['d']) rightX = 0.85;
+
+          if (now >= nextBlink && blinkVal === 0 && !blinkClosing) blinkClosing = true;
+          if (blinkClosing) {
+            blinkVal += 0.16;
+            if (blinkVal >= 1) { blinkVal = 1; blinkClosing = false; }
+          } else if (blinkVal > 0) {
+            blinkVal -= 0.13;
+            if (blinkVal <= 0) {
+              blinkVal = 0;
+              nextBlink = now + (opMode === 'ENDGAME' ? 1200 : 2600 + Math.random() * 1800);
+            }
+          }
+
+          const moveMag = Math.max(Math.abs(leftY), Math.abs(rightX));
+          const isFast = moveMag >= 0.55;
+          const eyeMood = opMode === 'ENDGAME' ? 'FURY' : (Math.abs(leftY) >= 0.55 ? 'FAST' : 'CALM');
+
+          let gazeX = rightX * -18;
+          let gazeY = opMode === 'ENDGAME' ? (Math.random() - 0.5) * 4 : 0;
+          if (Math.abs(rightX) < 0.12 && opMode !== 'ENDGAME') gazeX = Math.sin(now * 0.0014) * 8;
+
+          drawHawkEye(ctxL, gazeX, gazeY, blinkVal, eyeMood);
+          drawHawkEye(ctxR, gazeX, gazeY, blinkVal, eyeMood);
+
+          let headColor = '#1E293B';
+          let auraColors = [];
+          let strobeTxt = 'OFF';
+
+          if (opMode === 'IDLE') {
+            rainbowHue = (rainbowHue + 3) % 360;
+            for (let i = 0; i < 40; i++) auraColors.push(`hsl(${(rainbowHue + i * 9) % 360}, 95%, 55%)`);
+          } else if (opMode === 'ENDGAME') {
+            headColor = isFast ? '#22C55E' : '#A855F7';
+            const elapsed = (now - endgameStart) % 10000;
+            const rem = 10000 - elapsed;
+            const interval = 50 + (300 * rem) / 10000;
+            strobeTxt = Math.round(interval) + ' ms';
+            if (now - lastStrobe >= interval) { strobeOn = !strobeOn; lastStrobe = now; }
+            const c = strobeOn ? '#EF4444' : '#111827';
+            for (let i = 0; i < 40; i++) auraColors.push(c);
+          } else {
+            headColor = isFast ? '#22C55E' : '#A855F7';
+            for (let i = 0; i < 40; i++) auraColors.push(headColor);
+          }
+
+          drawChassis(headColor, auraColors);
+
+          document.getElementById('hudMag').textContent = moveMag.toFixed(2);
+          document.getElementById('hudEyeMood').textContent = opMode === 'IDLE' ? 'STANDBY' : eyeMood;
+          document.getElementById('hudStrobe').textContent = strobeTxt;
+          document.getElementById('simStateBadge').textContent = `${opMode} · ${opMode === 'IDLE' ? 'RAINBOW' : eyeMood}`;
+
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      });
+
+      /* ----------------------------------------------------------------------
+         5. SUBSYSTEMS, 4-VIEW JERSEY, 18 FAQS, CHEER WALL & HELPER NOTES
+         ---------------------------------------------------------------------- */
+      safeRun('Content', () => {
+        const SUBS = [
+          { cat: 'drive', tag: 'Drivetrain', title: '1. Motors (TankDrive)', pins: 'MOTOR_L (DIR=5, PWM=10, flipped) · MOTOR_R (DIR=11, PWM=12)', desc: 'Arcade-mixed leftY/rightX TeleOp drive with balanced traction and clean stop() braking.' },
+          { cat: 'servo', tag: 'SERVO_1', title: '2. Arm Servo', pins: 'GPIO 39 · Start 0° · DPAD_UP=0° · DPAD_DOWN=69°', desc: 'Instant-snap vertical arm with settleMs = 0 and automatic PWM detach on stop().' },
+          { cat: 'servo', tag: 'SERVO_2', title: '3. Gripper Servo', pins: 'GPIO 40 · Start 100° · RB=120° · LB=90°', desc: 'High-speed claw gripper for consistent element pickup and release.' },
+          { cat: 'servo', tag: 'SERVO_3', title: '4. Bay Servo', pins: 'GPIO 41 · Start 75° · DPAD_LEFT=55° · DPAD_RIGHT=0°', desc: 'Storage bay gate supporting quick multi-element scoring cycles.' },
+          { cat: 'visual', tag: 'I2C 0 · OLED', title: '5. Dual 1.3" SH1106G Eyes', pins: 'SDA=47, SCL=48 · 0x3C Parallel · 400 kHz · 45 ms Gate', desc: 'TeleOp-only symmetrical hawk eyes (keeps IMU clean in Auto) with leftY focus squint and rightX pupil steering.' },
+          { cat: 'visual', tag: 'DIGITAL D3 / D1', title: '6. L/R Headlights (6 LEDs)', pins: 'DIGITAL_D3 (GPIO 37, 3 LEDs) · DIGITAL_D1 (GPIO 35, 3 LEDs)', desc: 'Capped at brightness 120 under ledMutex; switches Purple/Green on movement speed.' },
+          { cat: 'visual', tag: 'Core 1 · 40 LEDs', title: '7. Bottom NeoPixel Aura', pins: 'DIGITAL_D2 (GPIO 36, 40 LEDs) · FreeRTOS idleAuraTask', desc: '4-sided base strip: idle rainbow on Core 1, TeleOp speed colors, and 350 ms → 50 ms alliance endgame strobe.' }
+        ];
+
+        const subGrid = document.getElementById('subsystemsGrid');
+        function renderSubs(f) {
+          subGrid.innerHTML = SUBS.filter(s => f === 'all' || s.cat === f).map(s => `
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
+              <div class="font-mono text-[11px] text-orange-600 dark:text-orange-400 mb-1">${s.tag}</div>
+              <h3 class="font-heading font-bold text-base">${s.title}</h3>
+              <div class="font-mono text-[11px] text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md p-2 mt-2.5">${s.pins}</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">${s.desc}</p>
+            </div>
+          `).join('');
+        }
+        renderSubs('all');
+        document.querySelectorAll('.sub-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.sub-tab').forEach(b => b.className = 'sub-tab px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700');
+            btn.className = 'sub-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-orange-600 text-white';
+            renderSubs(btn.dataset.sub);
+          });
+        });
+
+        // 4-View Jersey Loader (front.jpeg, back.jpeg, left.jpeg, right.jpeg)
+        const jStage = document.getElementById('jerseyStage');
+        const jCap = document.getElementById('jerseyCaption');
+        let currentView = 'front';
+        const customUploads = {};
+        const J_FILES = { front: 'front.jpeg', back: 'back.jpeg', left: 'left.jpeg', right: 'right.jpeg' };
+        const J_LABELS = { front: 'Front View', back: 'Back View', left: 'Left Side View', right: 'Right Side View' };
+
+        function renderJersey(view) {
+          currentView = view;
+          const src = customUploads[view] || J_FILES[view];
+          jStage.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = `NRL-BLAZE #347 Jersey — ${J_LABELS[view]}`;
+          img.className = 'max-h-[340px] w-auto rounded-lg object-contain shadow-md';
+          img.onerror = () => {
+            jStage.innerHTML = `
+              <div class="text-center p-6 space-y-2">
+                <div class="font-heading font-bold text-base">${J_LABELS[view]}</div>
+                <p class="font-mono text-xs text-slate-500 dark:text-slate-400">Expecting <code>${J_FILES[view]}</code> in the same repository folder as <code>index.html</code>.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Or use "Preview Local Image" below to view it right now.</p>
+              </div>
+            `;
+          };
+          jStage.appendChild(img);
+          jCap.textContent = customUploads[view]
+            ? `${J_LABELS[view]} · Local Preview`
+            : `${J_LABELS[view]} · ${J_FILES[view]}`;
+        }
+        renderJersey('front');
+
+        document.querySelectorAll('.jv-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.jv-btn').forEach(b => b.className = 'jv-btn px-2.5 py-1 rounded text-xs font-mono font-medium border border-slate-300 dark:border-slate-700');
+            btn.className = 'jv-btn px-2.5 py-1 rounded text-xs font-mono font-semibold bg-orange-600 text-white';
+            renderJersey(btn.dataset.jview);
+          });
+        });
+
+        document.getElementById('jerseyUpload').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          customUploads[currentView] = URL.createObjectURL(file);
+          renderJersey(currentView);
+          showToast(`Loaded ${J_LABELS[currentView]} preview`);
+        });
+
+        // 18 Detailed Engineering FAQs
+        const FAQS = [
+          { q: '01. When will the Team Logo and Competition Robot be revealed?', a: 'Both our Official Team Crest and final competition robot build are kept under wraps until the NRL 2026 Nationals on December 12–13 (starting 10:00 AM IST).' },
+          { q: '02. Who is on Team NRL-BLAZE (#347)?', a: 'Our 3-member student squad consists of Nithin (Team Captain & Confirmed Driver, #07), Karthika (Role TBA), and Rejina (Role TBA), mentored by Prajwal C and Vignesh C.' },
+          { q: '03. Why did we choose the Phoenix to represent NRL-BLAZE?', a: 'A phoenix rises stronger from every test, rebuild, and debug session. It matches our team name NRL-BLAZE and our engineering mindset of constant iteration.' },
+          { q: '04. Why are the dual 1.3" SH1106G Hawk Eyes wired to I2C 0 instead of I2C 1?', a: 'On the Command Hub PCB, I2C 1 (GPIO 6/7) is dedicated to the onboard Hub OLED at address 0x3C. Moving our external 1.3" SH1106G displays to I2C 0 (SDA=47, SCL=48) avoids mirroring Hub telemetry and gives us full custom graphics control.' },
+          { q: '05. How do the Hawk Eyes avoid interfering with the IMU gyro on I2C 0?', a: 'The LSM6DSOX IMU shares I2C 0 at address 0x6A/0x6B. To guarantee 100% clean gyro turns during Autonomous (MainAuto), the Hawk Eyes only initialize and run inside TeleOp (NRL_RED / NRL_BLUE), leaving I2C 0 untouched during Auto.' },
+          { q: '06. How do both OLED eyes run from a single I2C 0 port?', a: 'I2C is a shared bus. Both 1.3" SH1106G panels are wired in parallel to the same SDA0, SCL0, GND, and 3.3V lines at address 0x3C, drawing under 50 mA combined from the 3.3V rail.' },
+          { q: '07. Why did we design a symmetrical V-hooded raptor eye?', a: 'Because both parallel 0x3C OLEDs receive identical frame buffers, a symmetrical V-hooded hawk brow with angular corner tapers makes both eyes look balanced side-by-side without needing a second I2C address.' },
+          { q: '08. How do the Hawk Eyes react to driving in real time?', a: 'Pushing Left-Y throttle past 0.55 narrows the eyelids into FAST focus mode, while steering Right-X shifts the pupils proportionally left and right (up to 24 px) toward the turn direction. In the final 10 seconds, the eyes enter FURY mode.' },
+          { q: '09. How do we prevent OLED I2C transfers from lagging the drive motors?', a: 'Our firmware uses a 45 ms frame gate and a dirty-frame check (comparing gazeX, gazeY, blinkStep, and mood). If the eye frame has not changed, zero I2C bytes are transmitted.' },
+          { q: '10. How does the 4-sided 40-LED Bottom NeoPixel Aura work?', a: 'All 40 WS2812B LEDs wrap continuously around all 4 sides of the chassis base on DIGITAL_D2 (GPIO 36). A dedicated FreeRTOS task on Core 1 (idleAuraTask) runs an HSV rainbow during Idle and Autonomous.' },
+          { q: '11. How do we prevent NeoPixel flicker between FreeRTOS Core 1 and TeleOp?', a: 'Every strip update (bottomAura, headlightLeft, headlightRight) is protected by a FreeRTOS mutex (ledMutex). When TeleOp starts, idleRainbowActive turns false and TeleOp takes thread-safe ownership of the LEDs.' },
+          { q: '12. What do the NeoPixel colors indicate during a match?', a: 'Solid Purple (160, 0, 255) indicates precision driving; Electric Green (0, 255, 0) triggers when movement magnitude exceeds 0.55 (FAST_THRESHOLD); and OFF headlights + Rainbow base indicates Idle/Standby.' },
+          { q: '13. How does the Final 10-Second Endgame Strobe work?', a: 'At 140 seconds into the 150-second match, the 40-LED bottom aura switches into an accelerating alliance strobe—ramping linearly from a 350 ms blink interval down to 50 ms at buzzer time.' },
+          { q: '14. How do NRL_RED and NRL_BLUE share code without conflicting?', a: 'Both OpModes live inside NRL_Blaze.cpp and inherit from a single shared NRLAllianceTeleOp base class. This guarantees only one FreeRTOS IdleAura task exists while letting the driver select Red or Blue endgame strobes.' },
+          { q: '15. What makes our 3-axis HexaServo setup (Arm, Gripper, Bay) responsive?', a: 'Arm (SERVO_1, GPIO 39: 0°/69°), Gripper (SERVO_2, GPIO 40: 90°/100°/120°), and Bay (SERVO_3, GPIO 41: 0°/55°/75°) all run with settleMs = 0 for immediate actuation and call .detach() inside stop() to protect gears.' },
+          { q: '16. How is TankDrive configured on the ESP32-S3 Command Hub?', a: 'Left motor runs on MOTOR_L_DIR (GPIO 5) and MOTOR_L_PWM (GPIO 10) with flipped = true, paired with Right motor on MOTOR_R_DIR (GPIO 11) and MOTOR_R_PWM (GPIO 12), using arcade mixing (leftY + rightX).' },
+          { q: '17. How do we protect the 5V regulator with 46 NeoPixels onboard?', a: 'All 46 NeoPixels (40 base + 6 headlights on DIGITAL_D3 and DIGITAL_D1) are capped at LED_BRIGHTNESS = 120 and only call .show() when colors actually change—preventing 5V brownouts or servo twitching.' },
+          { q: '18. What is featured on the official NRL-BLAZE #347 Nationals Jersey?', a: 'A matte-black cyber-circuit base with rising flames, #347 and the NRL-BLAZE crest on the front, a full-wingspan phoenix above player numbers on the back, Amazon Future Engineer on the left sleeve, and National Robotics League on the right sleeve.' }
+        ];
+
+        const faqList = document.getElementById('faqList');
+        function renderFaqs(q = '') {
+          const term = q.toLowerCase();
+          const list = FAQS.filter(f => f.q.toLowerCase().includes(term) || f.a.toLowerCase().includes(term));
+          faqList.innerHTML = list.length
+            ? list.map(f => `
+                <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 group">
+                  <summary class="font-heading font-semibold text-sm cursor-pointer list-none flex justify-between items-center gap-3">
+                    <span>${f.q}</span>
+                    <span class="font-mono text-base text-orange-600 dark:text-orange-400 group-open:rotate-45 transition shrink-0">+</span>
+                  </summary>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">${f.a}</p>
+                </details>
+              `).join('')
+            : '<div class="col-span-full text-center py-6 text-xs font-mono text-slate-500">No matching FAQ found.</div>';
+        }
+        renderFaqs();
+        document.getElementById('faqSearch').addEventListener('input', (e) => renderFaqs(e.target.value));
+
+        // Supporter Cheer Wall
+        const cheers = [
+          { name: 'Aarav', city: 'Bengaluru', msg: 'All the best for NRL 2026 Nationals, Team #347!' },
+          { name: 'Sneha', city: 'Bengaluru', msg: 'Go Nithin, Karthika, and Rejina — great engineering work.' },
+          { name: 'Rohan', city: 'Mysuru', msg: 'Clean I2C bus separation and FreeRTOS LED setup.' },
+          { name: 'Divya', city: 'Bengaluru', msg: 'Looking forward to seeing the robot reveal on Dec 12!' }
+        ];
+        const wall = document.getElementById('cheerWall');
+        function renderCheers() {
+          wall.innerHTML = cheers.map(c => `
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4">
+              <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">"${c.msg}"</p>
+              <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                <span class="font-semibold text-orange-600 dark:text-orange-400">${c.name}</span>
+                <span class="font-mono text-[11px] text-slate-500">${c.city || 'Supporter'}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        renderCheers();
+
+        document.getElementById('cheerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameEl = document.getElementById('cheerName');
+          const cityEl = document.getElementById('cheerCity');
+          const msgEl = document.getElementById('cheerMsg');
+          const name = nameEl.value.trim(), city = cityEl.value.trim(), msg = msgEl.value.trim();
+          if (!name || !msg) return;
+          cheers.unshift({ name, city: city || 'Supporter', msg });
+          renderCheers();
+          nameEl.value = ''; cityEl.value = ''; msgEl.value = '';
+          showToast(`Message posted by ${name}`);
+        });
+
+        // Engineering Notes & Tips Helper Drawer
+        const helperBtn = document.getElementById('helperBtn');
+        const helperDrawer = document.getElementById('helperDrawer');
+        const helperLog = document.getElementById('helperLog');
+
+        const REPLIES = {
+          eyes: 'Dual 1.3" SH1106G OLEDs run in parallel at 0x3C on I2C 0 (SDA=47, SCL=48). Left-Y narrows into FAST focus mode, Right-X steers pupils up to 24 px, and the final 10s enters FURY mode.',
+          leds: '40 bottom NeoPixels wrap all 4 sides on DIGITAL_D2 (FreeRTOS Core 1 rainbow) + 6 headlights on DIGITAL_D3 and D1. Purple = calm, Green = fast (>=0.55), final 10s = 350ms to 50ms alliance strobe.',
+          i2c: 'I2C 1 (GPIO 6/7) drives the onboard Hub OLED. Putting our external OLEDs on I2C 0 only during TeleOp keeps the LSM6DSOX IMU completely undisturbed during Autonomous.',
+          servos: 'Arm (GPIO 39: 0°/69°), Gripper (GPIO 40: 90°/100°/120°), and Bay (GPIO 41: 0°/55°/75°) run with settleMs = 0 and detach cleanly in stop().',
+          alliance: 'NRL_RED and NRL_BLUE share one base class inside NRL_Blaze.cpp so drive/eye updates apply to both alliances with zero duplicate FreeRTOS tasks.',
+          team: 'Squad: Nithin (Team Captain & Driver #07), Karthika (Role TBA), Rejina (Role TBA). Mentors: Prajwal C & Vignesh C.'
+        };
+
+        const TIPS = [
+          'Tip 1 (Wiring): Always trace 3.3V and GND by silkscreen label before powering on—OLED headers rarely match the Hub’s SDA | SCL | GND | 3.3V order.',
+          'Tip 2 (Driver Cue): The 10-second accelerating Red/Blue base strobe lets the driver sense endgame timing peripherally without looking away from the arena.',
+          'Tip 3 (Power): Capping 46 NeoPixels at LED_BRIGHTNESS = 120 (or 80 under heavy load) keeps the 5V regulator stable during servo bursts.',
+          'Tip 4 (Latency): Only call strip.show() when headColor or bottomColor actually changes so the main drive loop stays lag-free.',
+          'Tip 5 (I2C Bus): Dirty-frame checking plus a 45 ms frame gate avoids sending redundant OLED frames when driving straight.',
+          'Tip 6 (PlatformIO): After renaming an OpMode file (like NRL_RED.cpp to NRL_Blaze.cpp), run Clean once if the linker reports duplicate definitions.',
+          'Tip 7 (Servos): Calling .detach() on all three servos in stop() stops idle buzzing and saves battery between matches.',
+          'Tip 8 (Alliance Check): Verify whether you are Red or Blue alliance before selecting NRL_RED or NRL_BLUE on the driver controller.'
+        ];
+        let tipIdx = 0;
+
+        function addHelperMsg(text, isTip) {
+          const d = document.createElement('div');
+          d.className = isTip
+            ? 'p-2.5 rounded-lg bg-orange-500/10 border border-orange-500/25 text-slate-800 dark:text-slate-100 leading-relaxed'
+            : 'p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 leading-relaxed';
+          d.textContent = text;
+          helperLog.appendChild(d);
+          helperLog.scrollTop = helperLog.scrollHeight;
+        }
+
+        helperBtn.addEventListener('click', () => {
+          const opening = helperDrawer.classList.contains('hidden');
+          helperDrawer.classList.toggle('hidden');
+          if (opening) { addHelperMsg(TIPS[tipIdx++ % TIPS.length], true); }
+        });
+        document.getElementById('nextTipBtn').addEventListener('click', () => addHelperMsg(TIPS[tipIdx++ % TIPS.length], true));
+        document.getElementById('closeHelperBtn').addEventListener('click', () => helperDrawer.classList.add('hidden'));
+        document.querySelectorAll('.h-ask').forEach(b => {
+          b.addEventListener('click', () => addHelperMsg(REPLIES[b.dataset.q], false));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
