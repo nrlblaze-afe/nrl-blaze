@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRL-BLAZE #347 | National Robotics League 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Deep matte obsidian dark mode + crisp engineering light mode */
+    body {
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    html.dark body {
+      background-color: #080A0F;
+      color: #F1F5F9;
+    }
+
+    html:not(.dark) body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Precision geometric grid */
+    .precision-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(249, 115, 22, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    html:not(.dark) .precision-grid {
+      background-image:
+        linear-gradient(to right, rgba(249, 115, 22, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+    }
+
+    /* Ambient fiery-orange & electric-cyan ember glows */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(660px circle at 10% 8%, rgba(249, 115, 22, 0.14), transparent 60%),
+        radial-gradient(580px circle at 90% 18%, rgba(6, 182, 212, 0.11), transparent 58%),
+        radial-gradient(760px circle at 50% 94%, rgba(249, 115, 22, 0.09), transparent 65%);
+    }
+
+    html:not(.dark) .ambient-glow {
+      background:
+        radial-gradient(660px circle at 10% 8%, rgba(249, 115, 22, 0.09), transparent 60%),
+        radial-gradient(580px circle at 90% 18%, rgba(6, 182, 212, 0.08), transparent 58%);
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    input[type="range"] {
+      accent-color: #F97316;
+    }
+
+    /* ==================== CRAZY KINETIC 3-RIBBON SCROLL COLLAGE ==================== */
+    .kinetic-stage {
+      perspective: 1200px;
+      position: relative;
+      padding: 2.5rem 0;
+    }
+
+    .kinetic-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      will-change: transform;
+      transform-style: preserve-3d;
+    }
+
+    /* Overlap rows slightly for an organic collage feel */
+    .kinetic-ribbon + .kinetic-ribbon {
+      margin-top: -0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .kinetic-ribbon {
+        gap: 1.25rem;
+      }
+      .kinetic-ribbon + .kinetic-ribbon {
+        margin-top: -1.25rem;
+      }
+    }
+
+    .kinetic-tile {
+      position: relative;
+      flex: 0 0 auto;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #0B0F19;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.72);
+      transform: rotate(var(--tilt, 0deg)) translateY(var(--yoff, 0px)) scale(1);
+      transform-origin: center center;
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        z-index 0s linear 0.22s;
+      will-change: transform, opacity, filter;
+      z-index: 1;
+    }
+
+    /* Organic varied tile dimensions */
+    .tile-size-a { width: 210px; height: 165px; }
+    .tile-size-b { width: 178px; height: 210px; }
+    .tile-size-c { width: 230px; height: 155px; }
+    .tile-size-d { width: 192px; height: 192px; }
+    .tile-size-e { width: 215px; height: 175px; }
+
+    @media (max-width: 639px) {
+      .kinetic-ribbon {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .kinetic-ribbon + .kinetic-ribbon {
+        margin-top: 0.75rem;
+      }
+      .tile-size-a, .tile-size-b, .tile-size-c, .tile-size-d, .tile-size-e {
+        width: calc(50% - 0.5rem);
+        height: 145px;
+      }
+    }
+
+    /* Dim & blur all other 14 tiles when any tile in the stage is hovered */
+    .kinetic-stage:has(.kinetic-tile:hover) .kinetic-tile:not(:hover) {
+      opacity: 0.30;
+      filter: blur(2px) saturate(0.5);
+    }
+
+    /* Dramatic hover expansion: straighten to 0deg, pop to front, show FULL uncropped photo */
+    .kinetic-tile:hover {
+      z-index: 60;
+      transform: rotate(0deg) translateY(0px) scale(1.48);
+      border-color: rgba(249, 115, 22, 0.95);
+      background: #05070C;
+      box-shadow:
+        0 30px 70px -12px rgba(0, 0, 0, 0.95),
+        0 0 0 1.5px rgba(6, 182, 212, 0.65),
+        0 0 42px rgba(249, 115, 22, 0.38);
+      transition:
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        opacity 0.3s ease,
+        filter 0.3s ease,
+        z-index 0s linear 0s;
+    }
+
+    @media (max-width: 639px) {
+      .kinetic-tile:hover {
+        transform: rotate(0deg) translateY(0px) scale(1.12);
+      }
+    }
+
+    .kinetic-tile .img-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kinetic-tile .img-full {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: radial-gradient(circle at center, #0F172A 0%, #05070C 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kinetic-tile:hover .img-cover {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+
+    .kinetic-tile:hover .img-full {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-orange-500/25 selection:text-orange-400">
+
+  <!-- Ambient Ember Glow & Precision Grid -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="precision-grid" aria-hidden="true"></div>
+
+  <div class="page-layer">
+    <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#080A0F]/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="#overview" class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full border border-orange-500/50 bg-slate-950 overflow-hidden flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(249,115,22,0.25)]">
+            <img data-base="logo" alt="NRL-BLAZE #347 Crest" class="auto-img w-full h-full object-cover" />
+            <svg class="img-fallback hidden w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 6L54 15V33C54 46 44.5 55.5 32 60C19.5 55.5 10 46 10 33V15L32 6Z" fill="#0F172A" stroke="#F97316" stroke-width="3"/>
+              <path d="M32 16C26 23 23 28 23 34C23 39.5 27 44 32 45C37 44 41 39.5 41 34C41 28 38 23 32 16Z" fill="#F97316"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+              NRL-BLAZE <span class="text-orange-500">#347</span>
+            </div>
+            <div class="font-mono text-[10px] text-cyan-600 dark:text-cyan-400 mt-0.5 tracking-wider">NRL 2026 NATIONALS</div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          <a href="#overview" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Overview</a>
+          <a href="#simulator" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Simulator</a>
+          <a href="#architecture" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Architecture</a>
+          <a href="#outreach" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Outreach</a>
+          <a href="#team" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Squad</a>
+          <a href="#jersey" class="hover:text-orange-500 dark:hover:text-orange-400 transition">Jersey</a>
+          <a href="#faqs" class="hover:text-orange-500 dark:hover:text-orange-400 transition">FAQs</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="openNotesBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900/80 hover:border-orange-500 font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition">
+            Robot Notes
+          </button>
+          <button id="themeToggle" type="button" aria-label="Toggle Theme" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-amber-300 hover:border-orange-500 transition">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" stroke-linecap="round"/>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-orange-500 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#080A0F]/95 backdrop-blur-xl px-4 py-3">
+        <div class="grid grid-cols-2 gap-2 font-mono text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          <a href="#overview" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Overview</a>
+          <a href="#simulator" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Simulator</a>
+          <a href="#architecture" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Architecture</a>
+          <a href="#outreach" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Outreach</a>
+          <a href="#team" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Squad</a>
+          <a href="#jersey" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">Jersey</a>
+          <a href="#faqs" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-orange-500">FAQs</a>
+          <button id="openNotesMobileBtn" type="button" class="text-left px-3 py-2 rounded-lg text-orange-500 hover:bg-slate-100 dark:hover:bg-slate-800/70">Robot Notes</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-24">
+
+      <!-- ==================== 1. HERO & COUNTDOWN ==================== -->
+      <section id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-lg border border-orange-500/35 bg-orange-500/10 font-mono text-[11px] sm:text-xs font-semibold text-orange-600 dark:text-orange-300 tracking-wide">
+            NATIONAL ROBOTICS LEAGUE 2026 · TEAM #347 · AMAZON FUTURE ENGINEER
+          </div>
+
+          <div class="space-y-2">
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-none">
+              NRL-BLAZE
+            </h1>
+            <p class="font-mono text-sm sm:text-base font-bold tracking-[0.18em] text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-400 uppercase">
+              RISE FROM FIRE. RULE THE ARENA.
+            </p>
+          </div>
+
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+            Trained at <strong class="text-slate-900 dark:text-white">Amazon Future Engineer Makerspace · Bengaluru, India</strong>. Competing at the NRL 2026 Nationals on December 12–13 with an ESP32-S3 Command Hub, unified dual-alliance C++ firmware (<code class="font-mono text-orange-500 dark:text-orange-400">NRL_RED</code> / <code class="font-mono text-cyan-600 dark:text-cyan-400">NRL_BLUE</code>), dual 60×60 SH1106G mascot eyes, 46-LED perimeter telemetry, and zero-delay HexaServo actuation.
+          </p>
+
+          <!-- Live Countdown to Dec 12, 2026 10:00 AM IST -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 backdrop-blur-sm p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Nationals Kickoff Countdown</span>
+              <span id="countdownStatus" class="font-mono text-[11px] font-semibold text-cyan-600 dark:text-cyan-400">DEC 12–13, 2026 · 10:00 AM IST</span>
+            </div>
+            <div class="grid grid-cols-4 gap-3 text-center">
+              <div class="rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800 py-3.5">
+                <div id="cdDays" class="font-mono font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">00</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">Days</div>
+              </div>
+              <div class="rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800 py-3.5">
+                <div id="cdHours" class="font-mono font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">00</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">Hours</div>
+              </div>
+              <div class="rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800 py-3.5">
+                <div id="cdMins" class="font-mono font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">00</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">Minutes</div>
+              </div>
+              <div class="rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-orange-500/40 py-3.5">
+                <div id="cdSecs" class="font-mono font-bold text-2xl sm:text-3xl text-orange-500 dark:text-orange-400">00</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-slate-500 mt-1">Seconds</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <span class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 font-mono text-xs text-slate-700 dark:text-slate-200">ESP32-S3 Command Hub</span>
+            <span class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 font-mono text-xs text-slate-700 dark:text-slate-200">46 NeoPixels</span>
+            <span class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 font-mono text-xs text-slate-700 dark:text-slate-200">Dual 1.3&quot; SH1106G Eyes</span>
+            <span class="px-3 py-1.5 rounded-lg border border-orange-500/35 bg-orange-500/10 font-mono text-xs text-orange-600 dark:text-orange-300">Dual-Alliance TeleOp</span>
+          </div>
+        </div>
+
+        <!-- Official Crest -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative p-3 rounded-full border border-orange-500/35 bg-gradient-to-br from-orange-500/15 via-slate-900/70 to-cyan-500/15 shadow-[0_0_70px_rgba(249,115,22,0.18)]">
+            <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-slate-300 dark:border-slate-700/80 bg-[#05070C] overflow-hidden flex items-center justify-center">
+              <img data-base="logo" alt="NRL-BLAZE #347 Official Crest" class="auto-img w-full h-full object-cover" />
+              <div class="img-fallback hidden flex flex-col items-center justify-center text-center p-6 gap-2">
+                <svg class="w-24 h-24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M32 6L54 15V33C54 46 44.5 55.5 32 60C19.5 55.5 10 46 10 33V15L32 6Z" fill="#0F172A" stroke="#F97316" stroke-width="2.5"/>
+                  <path d="M32 16C26 23 23 28 23 34C23 39.5 27 44 32 45C37 44 41 39.5 41 34C41 28 38 23 32 16Z" fill="#F97316"/>
+                  <path d="M32 25C29.2 28.5 28 31.3 28 34.2C28 36.8 29.8 39 32 39.6C34.2 39 36 36.8 36 34.2C36 31.3 34.8 28.5 32 25Z" fill="#FDE047"/>
+                </svg>
+                <span class="font-mono text-xs text-slate-400">NRL-BLAZE #347</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 text-center font-mono text-xs text-slate-500 dark:text-slate-400">
+            OFFICIAL COMPETITION CREST · <span class="text-orange-500 dark:text-orange-400">BENGALURU, INDIA</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. INTERACTIVE ROBOT TELEOP & MASCOT EYE SIMULATOR ==================== -->
+      <section id="simulator" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Live Firmware Mirror · NRL_Blaze.cpp</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Interactive TeleOp &amp; Mascot Eye Simulator</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Synced 1:1 with our competition firmware: 60×60 square SH1106G mascot eyes, 40-LED 4-sided base aura + 6 headlights, 10s Red/Blue Endgame strobe with 1.0s Heart freeze, and 3 zero-settle HexaServos.
+            </p>
+          </div>
+          <div id="simModeBadge" class="px-3.5 py-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 font-mono text-xs font-semibold text-orange-600 dark:text-orange-300 self-start sm:self-auto">
+            NRL_RED · CALM
+          </div>
+        </div>
+
+        <!-- OpMode Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-mode="IDLE" class="mode-btn px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold transition">IDLE (Rainbow Core 1)</button>
+          <button type="button" data-mode="NRL_RED" class="mode-btn px-3.5 py-2 rounded-lg border border-orange-500 bg-orange-600 text-white font-mono text-xs font-semibold transition">NRL_RED</button>
+          <button type="button" data-mode="NRL_BLUE" class="mode-btn px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold transition">NRL_BLUE</button>
+          <button type="button" data-mode="ENDGAME_RED" class="mode-btn px-3.5 py-2 rounded-lg border border-red-500/50 text-red-500 dark:text-red-400 font-mono text-xs font-semibold transition">10s ENDGAME · RED</button>
+          <button type="button" data-mode="ENDGAME_BLUE" class="mode-btn px-3.5 py-2 rounded-lg border border-cyan-500/50 text-cyan-600 dark:text-cyan-400 font-mono text-xs font-semibold transition">10s ENDGAME · BLUE</button>
+          <span id="endgameTimerBadge" class="hidden ml-auto px-3 py-1.5 rounded-lg bg-red-600/15 border border-red-500/40 font-mono text-xs font-bold text-red-500 dark:text-red-400">
+            ENDGAME: 10.0s
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Dual OLEDs + Top-Down Chassis -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Dual 1.3" SH1106G Mascot Eyes -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-4 space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">DUAL 1.3&quot; SH1106G OLEDs (I2C 0 · 0x3C · 60×60)</span>
+                <span id="oledStateLabel" class="font-mono text-[11px] font-semibold text-cyan-600 dark:text-cyan-400">POSE: SMILE · I2C 0 ACTIVE</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-300 dark:border-slate-700 bg-black p-2">
+                  <canvas id="oledLeft" width="256" height="128" class="w-full h-auto rounded-lg"></canvas>
+                </div>
+                <div class="rounded-xl border border-slate-300 dark:border-slate-700 bg-black p-2">
+                  <canvas id="oledRight" width="256" height="128" class="w-full h-auto rounded-lg"></canvas>
+                </div>
+              </div>
+              <!-- Pose Override Buttons -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="font-mono text-[10px] uppercase text-slate-500 mr-1">Pose:</span>
+                <button type="button" data-pose="AUTO" class="pose-btn px-2.5 py-1 rounded-md border border-orange-500 bg-orange-600 text-white font-mono text-[11px]">Auto</button>
+                <button type="button" data-pose="SMILE" class="pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Smile ^</button>
+                <button type="button" data-pose="WINK" class="pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Wink &gt;</button>
+                <button type="button" data-pose="EATING" class="pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Eating</button>
+                <button type="button" data-pose="DIZZY" class="pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Dizzy @</button>
+                <button type="button" data-pose="HEART" class="pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Heart ♥</button>
+                <button type="button" id="suddenStopBtn" class="ml-auto px-2.5 py-1 rounded-md border border-amber-500/50 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-mono text-[11px] transition">Sudden Stop</button>
+              </div>
+            </div>
+
+            <!-- 4-Sided 40-LED NeoPixel + 6 Headlights + Articulated Arm/Gripper Canvas -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-4 space-y-3 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">40-LED BASE AURA (D2) + 6 HEADLIGHTS (D3 / D1)</span>
+                <span id="ledStatusLabel" class="font-mono text-[11px] font-semibold text-purple-600 dark:text-purple-400">PURPLE (CALM)</span>
+              </div>
+              <div class="rounded-xl border border-slate-300 dark:border-slate-800 bg-[#050811] overflow-hidden">
+                <canvas id="chassisCanvas" width="520" height="320" class="w-full h-auto block"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Driver Gamepad & Uniform Angle-Only Servo Controls -->
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-5 flex flex-col justify-between space-y-6 shadow-sm">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white">Driver Gamepad 1</h3>
+                  <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Sliders or W/A/S/D keys sync eyes &amp; LEDs live</p>
+                </div>
+                <button id="centerSticksBtn" type="button" class="px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 hover:border-orange-500 font-mono text-[11px] text-slate-700 dark:text-slate-200 transition">Center Sticks</button>
+              </div>
+
+              <!-- Left-Y Throttle -->
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-700 dark:text-slate-300">Left-Y · Throttle</span>
+                  <span id="valThrottle" class="font-semibold text-orange-500 dark:text-orange-400">0.00</span>
+                </div>
+                <input id="sliderThrottle" type="range" min="-1" max="1" step="0.01" value="0" class="w-full cursor-pointer" />
+                <div class="flex justify-between font-mono text-[10px] text-slate-500 mt-1">
+                  <span>Reverse (-1.0)</span>
+                  <span>Fast ≥ 0.55</span>
+                  <span>Forward (+1.0)</span>
+                </div>
+              </div>
+
+              <!-- Right-X Steering -->
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-700 dark:text-slate-300">Right-X · Steering (Pupil Gaze)</span>
+                  <span id="valTurn" class="font-semibold text-cyan-600 dark:text-cyan-400">0.00</span>
+                </div>
+                <input id="sliderTurn" type="range" min="-1" max="1" step="0.01" value="0" class="w-full cursor-pointer" />
+                <div class="flex justify-between font-mono text-[10px] text-slate-500 mt-1">
+                  <span>Turn Left (-1.0)</span>
+                  <span>Center</span>
+                  <span>Turn Right (+1.0)</span>
+                </div>
+              </div>
+
+              <!-- Uniform Angle-Only Servo Controls -->
+              <div class="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1.5">
+                    <span class="text-slate-700 dark:text-slate-300">Arm (SERVO_1)</span>
+                    <span id="valArm" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-orange-600 dark:text-orange-300 font-semibold">0°</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-servo="arm" data-angle="0" class="servo-btn px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">UP · 0°</button>
+                    <button type="button" data-servo="arm" data-angle="69" class="servo-btn px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">DOWN · 69°</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1.5">
+                    <span class="text-slate-700 dark:text-slate-300">Gripper (SERVO_2)</span>
+                    <span id="valGripper" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-orange-600 dark:text-orange-300 font-semibold">100°</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-servo="gripper" data-angle="100" class="servo-btn px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">LB · 100°</button>
+                    <button type="button" data-servo="gripper" data-angle="120" class="servo-btn px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">RB · 120°</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1.5">
+                    <span class="text-slate-700 dark:text-slate-300">Bay (SERVO_3)</span>
+                    <span id="valBay" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-orange-600 dark:text-orange-300 font-semibold">75°</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-servo="bay" data-angle="55" class="servo-btn px-2 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">LEFT · 55°</button>
+                    <button type="button" data-servo="bay" data-angle="0" class="servo-btn px-2 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">RIGHT · 0°</button>
+                    <button type="button" data-servo="bay" data-angle="75" class="servo-btn px-2 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 font-mono text-xs hover:border-orange-500 transition">INIT · 75°</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800 p-3.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+              <div class="font-semibold text-slate-800 dark:text-slate-200">Endgame &amp; I2C 0 Isolation:</div>
+              <div>• Final 10s: 40-LED base strobes Red/Blue (350ms → 50ms).</div>
+              <div>• Final 1.0s: Both OLEDs freeze on <strong class="text-orange-500 dark:text-orange-400">HEART ♥</strong> with zero I2C 0 traffic.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SYSTEM ARCHITECTURE & HARDWARE SPECS ==================== -->
+      <section id="architecture" class="space-y-6 scroll-mt-24">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Hardware &amp; Embedded C++ Stack</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">System Architecture &amp; Hardware Specs</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">01 · CORE CONTROLLER</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">ESP32-S3 Command Hub</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Dual-core 240 MHz microcontroller running the NRL SDK with deterministic TeleOp control on Core 0 and FreeRTOS background lighting on Core 1.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">02 · DRIVETRAIN</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Dual Tank Drive</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Paired <code class="font-mono text-cyan-600 dark:text-cyan-300">HexaDCMotor</code> channels (<code class="font-mono">MOTOR_L_DIR=5 / PWM=10</code> flipped; <code class="font-mono">MOTOR_R_DIR=11 / PWM=12</code>) driven by <code class="font-mono">leftY</code> &amp; <code class="font-mono">rightX</code>.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">03 · ACTUATION</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">3× Zero-Delay HexaServos</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Configured with <code class="font-mono text-cyan-600 dark:text-cyan-300">settleMs = 0</code> for instant snap response: Arm (<code class="font-mono">0°/69°</code>), Gripper (<code class="font-mono">100°/120°</code>), and Bay (<code class="font-mono">0°/55°/75°</code>).</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">04 · PERIMETER TELEMETRY</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">46 NeoPixels (Core 1 Mutex)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">40-LED 4-sided base aura (<code class="font-mono">DIGITAL_D2</code>) + 6 front headlights (<code class="font-mono">D3/D1</code>), synchronized via <code class="font-mono text-cyan-600 dark:text-cyan-300">ledMutex</code> with Core 1 idle rainbow and 120/255 brightness cap.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">05 · EXPRESSIVE DISPLAYS</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Dual 60×60 SH1106G Mascot Eyes</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Parallel <code class="font-mono">0x3C</code> on <code class="font-mono">I2C 0</code> with Smile, Wink, Gaze, Eating (<code class="font-mono">120°</code>), Dizzy, Fury, and GDDRAM Heart freeze at 149s so the IMU stays unobstructed.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 hover:border-orange-500/40 transition shadow-sm">
+            <div class="font-mono text-[11px] text-orange-500 dark:text-orange-400 mb-1.5">06 · MODULAR SOFTWARE</div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">Unified Dual-Alliance Firmware</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed"><code class="font-mono text-orange-500 dark:text-orange-300">NRL_RED</code> and <code class="font-mono text-cyan-600 dark:text-cyan-300">NRL_BLUE</code> inherit from one <code class="font-mono">NRLAllianceTeleOp</code> base class—zero duplicated drive, servo, or eye code.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. SCHOOL STEM OUTREACH — CRAZY KINETIC SCROLL COLLAGE ==================== -->
+      <section id="outreach" class="space-y-6 scroll-mt-24 overflow-x-clip">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 font-mono text-[11px] font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-300">
+            Community Impact · Amazon Future Engineer Makerspace
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            School STEM Outreach &amp; Live Robot Demos
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            Team <strong class="text-slate-900 dark:text-white">NRL-BLAZE (#347)</strong> brought our competition robot directly to local schools for live TeleOp demonstrations, hands-on robotics workshops, and student-to-student mentoring—sharing how microcontrollers, servos, NeoPixels, and embedded C++ bring autonomous and TeleOp machines to life.
+          </p>
+        </div>
+
+        <!-- 3-Ribbon Kinetic Parallax Scroll Collage (1.jpg .. 15.jpg — ZERO titles, ZERO captions, ZERO counters) -->
+        <div id="kineticStage" class="kinetic-stage">
+          <div id="kineticRow1" class="kinetic-ribbon" data-dir="-1"></div>
+          <div id="kineticRow2" class="kinetic-ribbon" data-dir="1"></div>
+          <div id="kineticRow3" class="kinetic-ribbon" data-dir="-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. TEAM SQUAD & 1:1 INTRO VIDEOS ==================== -->
+      <section id="team" class="space-y-10 scroll-mt-24">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Team #347 Roster</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Meet Squad NRL-BLAZE</h2>
+        </div>
+
+        <!-- 4:3 Team Group Photo Banner -->
+        <div class="max-w-3xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-xl">
+          <div class="aspect-[4/3] bg-slate-950 relative flex items-center justify-center overflow-hidden">
+            <img data-base="group" alt="Team NRL-BLAZE #347 Group Photo" class="auto-img w-full h-full object-cover" />
+            <div class="img-fallback hidden flex flex-col items-center justify-center text-center p-6 text-slate-400">
+              <div class="font-bold text-lg text-slate-200">Team NRL-BLAZE #347</div>
+              <div class="font-mono text-xs mt-1">Loads <code class="text-orange-400">group.jpeg</code> / <code class="text-orange-400">.jpg</code> / <code class="text-orange-400">.png</code></div>
+            </div>
+          </div>
+          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">Nitin, Karthika &amp; Ranjana — Team NRL-BLAZE #347</span>
+            <span class="font-mono text-[11px] text-orange-500 dark:text-orange-400">AMAZON FUTURE ENGINEER · NRL 2026</span>
+          </div>
+        </div>
+
+        <!-- 3-Column Student Cards (3:4 Portraits, UNIFORM Team Orange Role Badges) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Nitin #07 -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg flex flex-col">
+            <div class="aspect-[3/4] bg-slate-950 relative flex items-center justify-center overflow-hidden">
+              <img data-base="nitin,nithin" alt="Nitin — Team Captain, Mechanical Lead and Driver" class="auto-img w-full h-full object-cover" />
+              <div class="img-fallback hidden flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                <div class="w-14 h-14 rounded-full bg-orange-500/20 text-orange-400 font-bold text-xl flex items-center justify-center mb-2">N</div>
+                <span class="font-mono text-[11px]">nitin.jpeg / nithin.jpeg</span>
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#080A0F]/90 border border-orange-500/45 font-mono text-xs font-bold text-orange-400">#07</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-orange-500 dark:text-orange-400">Team Captain · Mechanical Lead &amp; Driver</div>
+              <h3 class="font-extrabold text-xl text-slate-900 dark:text-white mt-1">Nitin</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                Leads robot chassis design, mechanical assembly, and pilots NRL-BLAZE #347 on the competition field.
+              </p>
+            </div>
+          </div>
+
+          <!-- Karthika #8 -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg flex flex-col">
+            <div class="aspect-[3/4] bg-slate-950 relative flex items-center justify-center overflow-hidden">
+              <img data-base="karthika" alt="Karthika — Human Player and Electrical Lead" class="auto-img w-full h-full object-cover" />
+              <div class="img-fallback hidden flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                <div class="w-14 h-14 rounded-full bg-orange-500/20 text-orange-400 font-bold text-xl flex items-center justify-center mb-2">K</div>
+                <span class="font-mono text-[11px]">karthika.jpeg</span>
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#080A0F]/90 border border-orange-500/45 font-mono text-xs font-bold text-orange-400">#8</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-orange-500 dark:text-orange-400">Human Player &amp; Electrical Lead</div>
+              <h3 class="font-extrabold text-xl text-slate-900 dark:text-white mt-1">Karthika</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                Manages Command Hub wiring, NeoPixel/OLED power distribution, and serves as the team&apos;s Human Player during matches.
+              </p>
+            </div>
+          </div>
+
+          <!-- Ranjana #18 -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg flex flex-col">
+            <div class="aspect-[3/4] bg-slate-950 relative flex items-center justify-center overflow-hidden">
+              <img data-base="ranjana" alt="Ranjana — Social Lead and Drive Strategist" class="auto-img w-full h-full object-cover" />
+              <div class="img-fallback hidden flex flex-col items-center justify-center text-center p-4 text-slate-400">
+                <div class="w-14 h-14 rounded-full bg-orange-500/20 text-orange-400 font-bold text-xl flex items-center justify-center mb-2">R</div>
+                <span class="font-mono text-[11px]">ranjana.jpeg</span>
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#080A0F]/90 border border-orange-500/45 font-mono text-xs font-bold text-orange-400">#18</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-orange-500 dark:text-orange-400">Social Lead &amp; Drive Strategist</div>
+              <h3 class="font-extrabold text-xl text-slate-900 dark:text-white mt-1">Ranjana</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                Plans match scoring routes, alliance coordination, and leads Team #347&apos;s social media presence and documentation.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mentors Credit Bar -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Faculty Mentors</div>
+            <div class="font-bold text-lg text-slate-900 dark:text-white mt-0.5">Prajwal C &amp; Vignesh C</div>
+          </div>
+          <div class="font-mono text-xs text-cyan-600 dark:text-cyan-300">Amazon Future Engineer Makerspace · Bengaluru</div>
+        </div>
+
+        <!-- 3-Column 1:1 Square Intro Videos (Name-Only Headers) -->
+        <div class="space-y-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Team Introductions · 30s Clips</div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Hear Directly from the Squad</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg">
+              <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-bold text-base text-slate-900 dark:text-white">Nitin</span>
+              </div>
+              <div class="aspect-square bg-black relative flex items-center justify-center">
+                <video class="member-video w-full h-full object-cover" controls playsinline preload="metadata" data-files="nitin.mp4,nithin.mp4,Nitin.mp4,Nithin.mp4"></video>
+                <div class="member-video-fallback hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90 text-slate-400">
+                  <span class="font-bold text-sm text-slate-200">Nitin</span>
+                  <span class="font-mono text-[11px] mt-1">Loads <code class="text-orange-400">nitin.mp4</code> / <code class="text-orange-400">nithin.mp4</code></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg">
+              <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-bold text-base text-slate-900 dark:text-white">Karthika</span>
+              </div>
+              <div class="aspect-square bg-black relative flex items-center justify-center">
+                <video class="member-video w-full h-full object-cover" controls playsinline preload="metadata" data-files="karthika.mp4,Karthika.mp4"></video>
+                <div class="member-video-fallback hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90 text-slate-400">
+                  <span class="font-bold text-sm text-slate-200">Karthika</span>
+                  <span class="font-mono text-[11px] mt-1">Loads <code class="text-orange-400">karthika.mp4</code></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 overflow-hidden shadow-lg">
+              <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-bold text-base text-slate-900 dark:text-white">Ranjana</span>
+              </div>
+              <div class="aspect-square bg-black relative flex items-center justify-center">
+                <video class="member-video w-full h-full object-cover" controls playsinline preload="metadata" data-files="ranjana.mp4,Ranjana.mp4"></video>
+                <div class="member-video-fallback hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90 text-slate-400">
+                  <span class="font-bold text-sm text-slate-200">Ranjana</span>
+                  <span class="font-mono text-[11px] mt-1">Loads <code class="text-orange-400">ranjana.mp4</code></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. OFFICIAL JERSEY SHOWCASE ==================== -->
+      <section id="jersey" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Team Apparel</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Official Jersey Showcase</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-jview="front" class="jersey-tab px-3.5 py-1.5 rounded-lg border border-orange-500 bg-orange-600 text-white font-mono text-xs font-semibold transition">FRONT</button>
+            <button type="button" data-jview="back" class="jersey-tab px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold transition">BACK</button>
+            <button type="button" data-jview="left" class="jersey-tab px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold transition">LEFT</button>
+            <button type="button" data-jview="right" class="jersey-tab px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold transition">RIGHT</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-5 shadow-sm">
+            <div class="aspect-[4/3] rounded-xl border border-slate-200 dark:border-slate-800 bg-[#05070C] flex items-center justify-center overflow-hidden relative">
+              <img id="jerseyPhoto" alt="NRL-BLAZE #347 Jersey View" class="w-full h-full object-contain" />
+              <div id="jerseyFallback" class="hidden flex flex-col items-center justify-center text-center p-6 space-y-3">
+                <svg class="w-36 h-36" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                  <path d="M58 26L74 18H106L122 26L152 48L138 78L124 70V156H56V70L42 78L28 48L58 26Z" fill="#111827" stroke="#F97316" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M74 18C79 27 101 27 106 18" stroke="#F97316" stroke-width="3"/>
+                  <text x="90" y="92" text-anchor="middle" fill="#F97316" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14">NRL-BLAZE</text>
+                  <text id="jerseySvgSub" x="90" y="114" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-weight="700" font-size="18">FRONT</text>
+                </svg>
+                <div class="font-mono text-xs text-slate-400">Loads <code id="jerseyExpectedFile" class="text-orange-400">jersey_front.jpeg</code> from repo</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 p-6 space-y-4 shadow-sm">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">Phoenix Kit · 4-Angle Viewer</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Automatically resolves <code class="font-mono text-xs text-orange-500 dark:text-orange-300">jersey_front.jpeg</code>, <code class="font-mono text-xs text-orange-500 dark:text-orange-300">jersey_back.jpeg</code>, <code class="font-mono text-xs text-orange-500 dark:text-orange-300">jersey_left.jpeg</code>, and <code class="font-mono text-xs text-orange-500 dark:text-orange-300">jersey_right.jpeg</code> (with <code class="font-mono text-xs">.jpg</code> / <code class="font-mono text-xs">.png</code> fallbacks).
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 text-center font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800">
+                <div class="font-bold text-orange-500 dark:text-orange-400">#07</div>
+                <div class="text-slate-700 dark:text-slate-300 mt-0.5">Nitin</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800">
+                <div class="font-bold text-orange-500 dark:text-orange-400">#8</div>
+                <div class="text-slate-700 dark:text-slate-300 mt-0.5">Karthika</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#080A0F] border border-slate-200 dark:border-slate-800">
+                <div class="font-bold text-orange-500 dark:text-orange-400">#18</div>
+                <div class="text-slate-700 dark:text-slate-300 mt-0.5">Ranjana</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. 18 SEARCHABLE ENGINEERING FAQS ==================== -->
+      <section id="faqs" class="space-y-6 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Technical Documentation</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">18 Engineering &amp; Team FAQs</h2>
+          </div>
+          <input id="faqSearch" type="search" placeholder="Search FAQs (OLED, I2C, Gripper, Outreach...)" class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div id="faqList" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== 8. BRAND CONTACT FOOTER (NO YOUTUBE) ==================== -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#05070B] mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border border-orange-500/40 bg-slate-950 overflow-hidden flex items-center justify-center shrink-0">
+              <img data-base="logo" alt="NRL-BLAZE #347" class="auto-img w-full h-full object-cover" />
+              <span class="img-fallback hidden font-mono font-bold text-xs text-orange-400">347</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-base text-slate-900 dark:text-white">NRL-BLAZE <span class="text-orange-500">#347</span></div>
+              <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">RISE FROM FIRE. RULE THE ARENA.</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
+            Trained at <strong class="text-slate-900 dark:text-slate-200">Amazon Future Engineer Makerspace · Bengaluru, Karnataka, India</strong>. Competing at the National Robotics League (NRL) 2026 Nationals on December 12–13, 2026.
+          </p>
+        </div>
+
+        <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+          <div class="space-y-2.5">
+            <div class="text-[10px] uppercase tracking-widest text-slate-500">Official Channels</div>
+            <div>
+              <span class="text-slate-500">Website: </span>
+              <a href="https://nrlblaze-afe.github.io/nrl-blaze" target="_blank" rel="noopener noreferrer" class="text-cyan-600 dark:text-cyan-400 hover:underline">nrlblaze-afe.github.io/nrl-blaze</a>
+            </div>
+            <div>
+              <span class="text-slate-500">Instagram: </span>
+              <a href="https://instagram.com/nrl.blaze" target="_blank" rel="noopener noreferrer" class="text-orange-500 dark:text-orange-400 hover:underline">@nrl.blaze</a>
+            </div>
+            <div>
+              <span class="text-slate-500">GitHub: </span>
+              <a href="https://github.com/nrlblaze-afe/nrl-blaze" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-200 hover:text-cyan-500 hover:underline">github.com/nrlblaze-afe/nrl-blaze</a>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-[10px] uppercase tracking-widest text-slate-500">Direct Contact</div>
+            <div>
+              <span class="text-slate-500">Email: </span>
+              <a href="mailto:afe.blore@gmail.com" class="text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:underline">afe.blore@gmail.com</a>
+            </div>
+            <div>
+              <span class="text-slate-500">Phone: </span>
+              <a href="tel:+916366969292" class="text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:underline">63669 69292</a>
+            </div>
+            <div class="text-slate-500 pt-1">Squad: Nitin · Karthika · Ranjana</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== CLEAN FULLSCREEN LIGHTBOX (ONLY THE PHOTO — ZERO TITLES, ZERO COUNTERS) ==================== -->
+  <div id="outreachLightbox" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/92 backdrop-blur-md p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Photo Viewer">
+    <button id="lbClose" type="button" aria-label="Close" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full border border-slate-700 bg-slate-900/90 hover:border-orange-500 text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+    </button>
+
+    <button id="lbPrev" type="button" aria-label="Previous" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-slate-700 bg-slate-900/85 hover:border-orange-500 text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="max-w-5xl w-full flex items-center justify-center">
+      <img id="lbImg" src="" alt="" class="max-h-[86vh] w-auto max-w-full rounded-xl object-contain shadow-2xl border border-slate-800" />
+    </div>
+
+    <button id="lbNext" type="button" aria-label="Next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full border border-slate-700 bg-slate-900/85 hover:border-orange-500 text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== SLIDE-OVER ROBOT NOTES & TIPS DRAWER ==================== -->
+  <div id="notesOverlay" class="fixed inset-0 z-[90] hidden bg-black/60 backdrop-blur-sm"></div>
+  <aside id="notesDrawer" class="fixed top-0 right-0 z-[95] h-full w-full max-w-md translate-x-full transition-transform duration-300 bg-white dark:bg-[#0B0E16] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest text-orange-500 dark:text-orange-400 font-semibold">Pit Crew Quick Reference</div>
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Robot Notes &amp; Tips</h3>
+      </div>
+      <button id="closeNotesBtn" type="button" aria-label="Close Notes" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-orange-500 text-slate-600 dark:text-slate-300 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-4 space-y-1.5">
+        <div class="font-mono font-bold text-orange-500 dark:text-orange-400">60×60 MASCOT EYES (I2C 0 · 0x3C)</div>
+        <p>Startup shows <strong>Smile</strong> (0–2.5s) then <strong>Wink</strong> (2.5–4.3s). Closing Gripper to <strong>120°</strong> triggers <strong>Eating</strong>; sudden stops trigger <strong>Dizzy</strong> (1.6s); final 10s switches to <strong>Fury</strong>; final 1.0s freezes <strong>Heart ♥</strong> with zero I2C 0 traffic so the gyroscope stays free.</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-4 space-y-1.5">
+        <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">46 NEOPIXELS &amp; ENDGAME STROBE</div>
+        <p>40-LED 4-sided base aura (<code class="font-mono">D2</code>) + 6 headlights (<code class="font-mono">D3/D1</code>) capped at 120/255 brightness. Core 1 runs the idle rainbow with <code class="font-mono">ledMutex</code>. Final 10s strobes Red or Blue from 350ms down to 50ms.</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-4 space-y-1.5">
+        <div class="font-mono font-bold text-orange-500 dark:text-orange-400">ZERO-DELAY HEXASERVOS (settleMs = 0)</div>
+        <p><strong>Arm (SERVO_1):</strong> 0° / 69° · <strong>Gripper (SERVO_2):</strong> 100° Open / 120° Closed · <strong>Bay (SERVO_3):</strong> 75° Init / 55° / 0°.</p>
+      </div>
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-4 space-y-1.5">
+        <div class="font-mono font-bold text-cyan-600 dark:text-cyan-400">SQUAD &amp; MENTORS</div>
+        <p><strong>Nitin (#07)</strong> Captain, Mechanical Lead &amp; Driver · <strong>Karthika (#8)</strong> Human Player &amp; Electrical Lead · <strong>Ranjana (#18)</strong> Social Lead &amp; Drive Strategist · Mentors: <strong>Prajwal C &amp; Vignesh C</strong>.</p>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==================== 1. THEME TOGGLE, MOBILE MENU & NOTES DRAWER ====================
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          htmlEl.classList.toggle('dark');
+        });
+      }
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+      }
+
+      const notesDrawer = document.getElementById('notesDrawer');
+      const notesOverlay = document.getElementById('notesOverlay');
+      const openNotes = () => {
+        notesOverlay.classList.remove('hidden');
+        notesDrawer.classList.remove('translate-x-full');
+        if (mobileMenu) mobileMenu.classList.add('hidden');
+      };
+      const closeNotes = () => {
+        notesOverlay.classList.add('hidden');
+        notesDrawer.classList.add('translate-x-full');
+      };
+      document.getElementById('openNotesBtn')?.addEventListener('click', openNotes);
+      document.getElementById('openNotesMobileBtn')?.addEventListener('click', openNotes);
+      document.getElementById('closeNotesBtn')?.addEventListener('click', closeNotes);
+      notesOverlay?.addEventListener('click', closeNotes);
+
+      // ==================== 2. NATIONALS COUNTDOWN ====================
+      (() => {
+        const kickoff = new Date('2026-12-12T10:00:00+05:30').getTime();
+        const endEvent = new Date('2026-12-13T18:00:00+05:30').getTime();
+        const dEl = document.getElementById('cdDays');
+        const hEl = document.getElementById('cdHours');
+        const mEl = document.getElementById('cdMins');
+        const sEl = document.getElementById('cdSecs');
+        const statusEl = document.getElementById('countdownStatus');
+
+        const update = () => {
+          const now = Date.now();
+          if (now >= kickoff && now <= endEvent) {
+            dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = '00';
+            statusEl.textContent = 'NATIONALS LIVE NOW · BENGALURU';
+            return;
+          }
+          const diff = Math.max(0, kickoff - now);
+          dEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+          hEl.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+          mEl.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          sEl.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        };
+        update();
+        setInterval(update, 1000);
+      })();
+
+      // ==================== 3. AUTO-RESOLVE REPO IMAGES & 1:1 VIDEOS ====================
+      (() => {
+        document.querySelectorAll('.auto-img').forEach((img) => {
+          const bases = (img.dataset.base || '').split(',').map((s) => s.trim()).filter(Boolean);
+          if (!bases.length) return;
+          const candidates = [];
+          bases.forEach((base) => {
+            const cap = base.charAt(0).toUpperCase() + base.slice(1);
+            candidates.push(`${base}.jpeg`, `${base}.jpg`, `${base}.png`, `${cap}.jpeg`, `${cap}.jpg`, `${cap}.png`);
+          });
+          let idx = 0;
+          const fallback = img.parentElement.querySelector('.img-fallback');
+          img.addEventListener('error', () => {
+            idx++;
+            if (idx < candidates.length) {
+              img.src = candidates[idx];
+            } else {
+              img.classList.add('hidden');
+              if (fallback) fallback.classList.remove('hidden');
+            }
+          });
+          img.addEventListener('load', () => {
+            img.classList.remove('hidden');
+            if (fallback) fallback.classList.add('hidden');
+          });
+          img.src = candidates[0];
+        });
+
+        const memberVideos = Array.from(document.querySelectorAll('.member-video'));
+        memberVideos.forEach((vid) => {
+          const candidates = (vid.dataset.files || '').split(',').map((s) => s.trim()).filter(Boolean);
+          let idx = 0;
+          const fallback = vid.parentElement.querySelector('.member-video-fallback');
+          vid.addEventListener('error', () => {
+            idx++;
+            if (idx < candidates.length) {
+              vid.src = candidates[idx];
+              vid.load();
+            } else if (fallback) {
+              fallback.classList.remove('hidden');
+            }
+          });
+          vid.addEventListener('loadeddata', () => {
+            if (fallback) fallback.classList.add('hidden');
+          });
+          vid.addEventListener('play', () => {
+            memberVideos.forEach((other) => {
+              if (other !== vid && !other.paused) other.pause();
+            });
+          });
+          if (candidates.length) vid.src = candidates[0];
+        });
+      })();
+
+      // ==================== 4. INTERACTIVE ROBOT TELEOP & MASCOT EYE SIMULATOR ====================
+      (() => {
+        const oledL = document.getElementById('oledLeft');
+        const oledR = document.getElementById('oledRight');
+        const chassisCanvas = document.getElementById('chassisCanvas');
+        if (!oledL || !oledR || !chassisCanvas) return;
+
+        const lCtx = oledL.getContext('2d');
+        const rCtx = oledR.getContext('2d');
+        const cCtx = chassisCanvas.getContext('2d');
+
+        const sThrottle = document.getElementById('sliderThrottle');
+        const sTurn = document.getElementById('sliderTurn');
+        const vThrottle = document.getElementById('valThrottle');
+        const vTurn = document.getElementById('valTurn');
+        const vArm = document.getElementById('valArm');
+        const vGrip = document.getElementById('valGripper');
+        const vBay = document.getElementById('valBay');
+
+        const modeBadge = document.getElementById('simModeBadge');
+        const endgameBadge = document.getElementById('endgameTimerBadge');
+        const oledLabel = document.getElementById('oledStateLabel');
+        const ledLabel = document.getElementById('ledStatusLabel');
+
+        const state = {
+          mode: 'NRL_RED',
+          modeStartMs: performance.now(),
+          introSkipped: false,
+          poseOverride: 'AUTO',
+          throttle: 0,
+          turn: 0,
+          curGazeX: 0,
+          curGazeY: 0,
+          arm: 0,
+          gripper: 100, // 100° Open (default), 120° Closed -> Eating
+          bay: 75,
+          gripperClosed: false,
+          lastHighSpeedMs: 0,
+          dizzyUntilMs: 0,
+          animStep: 0,
+          lastStepMs: 0,
+          blinking: false,
+          blinkClosing: true,
+          blinkVal: 0,
+          nextBlinkMs: performance.now() + 2600,
+          blinkOn: true,
+          lastStrobeMs: 0
+        };
+
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const poseBtns = document.querySelectorAll('.pose-btn');
+
+        const syncModeUI = () => {
+          modeBtns.forEach((btn) => {
+            const m = btn.dataset.mode;
+            const active = m === state.mode;
+            btn.className = 'mode-btn px-3.5 py-2 rounded-lg border font-mono text-xs font-semibold transition ';
+            if (active) {
+              if (m === 'ENDGAME_RED') btn.className += 'border-red-500 bg-red-600 text-white';
+              else if (m === 'ENDGAME_BLUE' || m === 'NRL_BLUE') btn.className += 'border-cyan-500 bg-cyan-600 text-white';
+              else btn.className += 'border-orange-500 bg-orange-600 text-white';
+            } else {
+              if (m === 'ENDGAME_RED') btn.className += 'border-red-500/50 text-red-500 dark:text-red-400 hover:bg-red-500/10';
+              else if (m === 'ENDGAME_BLUE') btn.className += 'border-cyan-500/50 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10';
+              else btn.className += 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-orange-500';
+            }
+          });
+        };
+
+        const syncPoseUI = () => {
+          poseBtns.forEach((btn) => {
+            const active = btn.dataset.pose === state.poseOverride;
+            btn.className = active
+              ? 'pose-btn px-2.5 py-1 rounded-md border border-orange-500 bg-orange-600 text-white font-mono text-[11px]'
+              : 'pose-btn px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-orange-500 font-mono text-[11px]';
+          });
+        };
+
+        modeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            state.modeStartMs = performance.now();
+            state.introSkipped = false;
+            state.poseOverride = 'AUTO';
+            state.blinkOn = true;
+            state.lastStrobeMs = performance.now();
+            syncModeUI();
+            syncPoseUI();
+          });
+        });
+
+        poseBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.poseOverride = btn.dataset.pose;
+            syncPoseUI();
+          });
+        });
+
+        document.getElementById('suddenStopBtn').addEventListener('click', () => {
+          state.throttle = 0;
+          sThrottle.value = '0';
+          vThrottle.textContent = '0.00';
+          state.introSkipped = true;
+          state.poseOverride = 'AUTO';
+          state.dizzyUntilMs = performance.now() + 1600;
+          syncPoseUI();
+        });
+
+        document.getElementById('centerSticksBtn').addEventListener('click', () => {
+          state.throttle = 0;
+          state.turn = 0;
+          sThrottle.value = '0';
+          sTurn.value = '0';
+          vThrottle.textContent = '0.00';
+          vTurn.textContent = '0.00';
+        });
+
+        const handleStickMove = () => {
+          const now = performance.now();
+          const newT = parseFloat(sThrottle.value);
+          const newTurn = parseFloat(sTurn.value);
+          const mag = Math.max(Math.abs(newT), Math.abs(newTurn));
+
+          if (mag >= 0.60) {
+            state.lastHighSpeedMs = now;
+          } else if (mag <= 0.15 && state.lastHighSpeedMs > 0 && now - state.lastHighSpeedMs <= 350) {
+            state.dizzyUntilMs = now + 1600;
+            state.lastHighSpeedMs = 0;
+          }
+
+          state.throttle = newT;
+          state.turn = newTurn;
+          if (mag >= 0.08) {
+            state.introSkipped = true;
+            if (state.poseOverride !== 'AUTO') {
+              state.poseOverride = 'AUTO';
+              syncPoseUI();
+            }
+          }
+          vThrottle.textContent = newT.toFixed(2);
+          vTurn.textContent = newTurn.toFixed(2);
+        };
+
+        sThrottle.addEventListener('input', handleStickMove);
+        sTurn.addEventListener('input', handleStickMove);
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+          const k = e.key.toLowerCase();
+          if (['w', 'a', 's', 'd'].includes(k)) {
+            keys[k] = true;
+            sThrottle.value = keys.w ? '0.85' : (keys.s ? '-0.85' : '0');
+            sTurn.value = keys.d ? '0.85' : (keys.a ? '-0.85' : '0');
+            handleStickMove();
+          }
+        });
+        window.addEventListener('keyup', (e) => {
+          const k = e.key.toLowerCase();
+          if (['w', 'a', 's', 'd'].includes(k)) {
+            keys[k] = false;
+            sThrottle.value = keys.w ? '0.85' : (keys.s ? '-0.85' : '0');
+            sTurn.value = keys.d ? '0.85' : (keys.a ? '-0.85' : '0');
+            handleStickMove();
+          }
+        });
+
+        document.querySelectorAll('.servo-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.servo;
+            const angle = parseFloat(btn.dataset.angle);
+            if (target === 'arm') {
+              state.arm = angle;
+              vArm.textContent = `${angle}°`;
+            } else if (target === 'gripper') {
+              state.gripper = angle;
+              state.gripperClosed = (angle >= 115);
+              state.introSkipped = true;
+              if (state.poseOverride !== 'AUTO') {
+                state.poseOverride = 'AUTO';
+                syncPoseUI();
+              }
+              vGrip.textContent = `${angle}°`;
+            } else if (target === 'bay') {
+              state.bay = angle;
+              vBay.textContent = `${angle}°`;
+            }
+          });
+        });
+
+        // Exact 60x60 square mascot frame centered on 128x64 (scaled 2x)
+        const drawOledEye = (ctx, pose, gx, gy, blink, animStep) => {
+          ctx.save();
+          ctx.fillStyle = '#030712';
+          ctx.fillRect(0, 0, 256, 128);
+          ctx.scale(2, 2);
+
+          const fg = '#E2F8FF';
+          const bg = '#030712';
+
+          // 60x60 square with R=20 rounded TR & BL corners
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.roundRect(34, 2, 60, 60, 20);
+          ctx.fill();
+
+          // Top-Left crisp 11x11 90-degree stepped notch
+          ctx.fillRect(34, 2, 22, 22);
+          ctx.fillStyle = bg;
+          ctx.fillRect(34, 2, 11, 11);
+
+          // Bottom-Right crisp 11x11 90-degree stepped notch
+          ctx.fillStyle = fg;
+          ctx.fillRect(72, 40, 22, 22);
+          ctx.fillStyle = bg;
+          ctx.fillRect(83, 51, 11, 11);
+
+          const cx = 64 + Math.max(-9, Math.min(9, gx));
+          const cy = 32 + Math.max(-5, Math.min(5, gy));
+
+          if (pose === 'SMILE') {
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(64, 35, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(64, 39, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(48, 36, 33, 16);
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(52, 35, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(76, 35, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(46, 42, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(82, 42, 2, 0, Math.PI * 2); ctx.fill();
+          } else if (pose === 'WINK') {
+            ctx.strokeStyle = bg;
+            ctx.lineWidth = 5.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(54, 22);
+            ctx.lineTo(75, 32);
+            ctx.lineTo(54, 42);
+            ctx.stroke();
+          } else if (pose === 'HEART') {
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(56, 26, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(72, 26, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(48, 30); ctx.lineTo(80, 30); ctx.lineTo(64, 47); ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(53, 24, 2, 0, Math.PI * 2); ctx.fill();
+          } else if (pose === 'DIZZY') {
+            ctx.strokeStyle = bg;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            const baseAngle = animStep * 0.45;
+            ctx.moveTo(64, 32);
+            for (let i = 1; i <= 24; i++) {
+              const theta = baseAngle + i * 0.45;
+              const r = i * 0.65;
+              ctx.lineTo(64 + Math.cos(theta) * r, 32 + Math.sin(theta) * r);
+            }
+            ctx.stroke();
+          } else if (pose === 'EATING') {
+            const phase = animStep % 8;
+            const mouthGap = phase < 4 ? (2 + phase * 3) : (2 + (7 - phase) * 3);
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(58, 32, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.moveTo(58, 32);
+            ctx.lineTo(74, 32 - mouthGap);
+            ctx.lineTo(74, 32 + mouthGap);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(56, 25, 2, 0, Math.PI * 2); ctx.fill();
+            const dotOffset = (animStep * 2) % 14;
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(84 - dotOffset, 32, 2.2, 0, Math.PI * 2); ctx.fill();
+          } else if (pose === 'FURY') {
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.roundRect(cx - 12, cy - 8, 24, 16, 6); ctx.fill();
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.moveTo(cx - 14, cy - 11); ctx.lineTo(cx + 14, cy - 11); ctx.lineTo(cx, cy - 1);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy + 2, 2, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const fullH = pose === 'FAST' ? 18 : 24;
+            const w = pose === 'FAST' ? 24 : 22;
+            const curH = Math.round(fullH * (1 - blink));
+            ctx.fillStyle = bg;
+            if (curH <= 4) {
+              ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - 2, w, 4, 2); ctx.fill();
+            } else {
+              const r = Math.min(8, curH / 2);
+              ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - curH / 2, w, curH, r); ctx.fill();
+              if (curH >= 12) {
+                ctx.fillStyle = fg;
+                ctx.beginPath(); ctx.arc(cx - 4, cy - curH / 4, 2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
+          ctx.restore();
+        };
+
+        const hsvToCss = (h) => `hsl(${Math.round(h % 360)}, 95%, 55%)`;
+
+        const drawChassis = (headColor, bottomColorFn) => {
+          cCtx.clearRect(0, 0, 520, 320);
+
+          cCtx.strokeStyle = 'rgba(6, 182, 212, 0.08)';
+          cCtx.lineWidth = 1;
+          for (let x = 20; x < 520; x += 26) {
+            cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, 320); cCtx.stroke();
+          }
+          for (let y = 20; y < 320; y += 26) {
+            cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(520, y); cCtx.stroke();
+          }
+
+          const bx = 155, by = 92, bw = 210, bh = 148;
+
+          // Wheels & Axles
+          cCtx.fillStyle = '#334155';
+          cCtx.fillRect(bx - 30, by + 26, 30, 8);
+          cCtx.fillRect(bx - 30, by + bh - 34, 30, 8);
+          cCtx.fillRect(bx + bw, by + 26, 30, 8);
+          cCtx.fillRect(bx + bw, by + bh - 34, 30, 8);
+
+          const drawWheel = (wx, wy) => {
+            cCtx.fillStyle = '#0f172a';
+            cCtx.strokeStyle = '#06b6d4';
+            cCtx.lineWidth = 2;
+            cCtx.beginPath(); cCtx.roundRect(wx, wy, 24, 52, 6); cCtx.fill(); cCtx.stroke();
+            cCtx.strokeStyle = 'rgba(6, 182, 212, 0.45)';
+            for (let t = 10; t < 46; t += 10) {
+              cCtx.beginPath(); cCtx.moveTo(wx + 5, wy + t); cCtx.lineTo(wx + 19, wy + t); cCtx.stroke();
+            }
+          };
+          drawWheel(bx - 48, by + 4);
+          drawWheel(bx - 48, by + bh - 56);
+          drawWheel(bx + bw + 24, by + 4);
+          drawWheel(bx + bw + 24, by + bh - 56);
+
+          // 4-sided 40-LED Perimeter Halo
+          const sampleColor = bottomColorFn(0);
+          cCtx.save();
+          cCtx.strokeStyle = sampleColor;
+          cCtx.lineWidth = 5;
+          cCtx.shadowColor = sampleColor;
+          cCtx.shadowBlur = 18;
+          cCtx.globalAlpha = sampleColor === '#0f172a' ? 0.12 : 0.45;
+          cCtx.beginPath();
+          cCtx.roundRect(bx - 12, by - 12, bw + 24, bh + 24, 16);
+          cCtx.stroke();
+          cCtx.restore();
+
+          const leds = [];
+          for (let i = 0; i < 12; i++) leds.push([bx + 8 + (i * (bw - 16)) / 11, by - 12]);
+          for (let i = 0; i < 8; i++)  leds.push([bx + bw + 12, by + 10 + (i * (bh - 20)) / 7]);
+          for (let i = 0; i < 12; i++) leds.push([bx + bw - 8 - (i * (bw - 16)) / 11, by + bh + 12]);
+          for (let i = 0; i < 8; i++)  leds.push([bx - 12, by + bh - 10 - (i * (bh - 20)) / 7]);
+
+          leds.forEach(([lx, ly], idx) => {
+            const col = bottomColorFn(idx);
+            cCtx.save();
+            cCtx.fillStyle = col;
+            if (col !== '#0f172a') {
+              cCtx.shadowColor = col;
+              cCtx.shadowBlur = 10;
+            }
+            cCtx.beginPath();
+            cCtx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+            cCtx.fill();
+            cCtx.restore();
+          });
+
+          // Main Chassis
+          cCtx.fillStyle = '#0b1220';
+          cCtx.strokeStyle = '#f97316';
+          cCtx.lineWidth = 2.2;
+          cCtx.beginPath();
+          cCtx.roundRect(bx, by, bw, bh, 14);
+          cCtx.fill();
+          cCtx.stroke();
+
+          // 6 Front Headlights (3 Left D3 + 3 Right D1)
+          const hlPositions = [
+            [bx + 26, by + 14], [bx + 42, by + 14], [bx + 58, by + 14],
+            [bx + bw - 58, by + 14], [bx + bw - 42, by + 14], [bx + bw - 26, by + 14]
+          ];
+          hlPositions.forEach(([hx, hy]) => {
+            cCtx.save();
+            cCtx.fillStyle = headColor;
+            if (headColor !== '#1e293b') {
+              cCtx.shadowColor = headColor;
+              cCtx.shadowBlur = 12;
+            }
+            cCtx.beginPath();
+            cCtx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+            cCtx.fill();
+            cCtx.restore();
+          });
+
+          cCtx.fillStyle = '#e2e8f0';
+          cCtx.font = '700 13px "JetBrains Mono", monospace';
+          cCtx.textAlign = 'center';
+          cCtx.fillText('ESP32-S3 // #347', bx + bw / 2, by + bh / 2 + 10);
+
+          // Rear Bay Servo Indicator
+          const bayOpenOffset = (state.bay / 75) * 10;
+          cCtx.strokeStyle = '#fbbf24';
+          cCtx.lineWidth = 4;
+          cCtx.lineCap = 'round';
+          cCtx.beginPath();
+          cCtx.moveTo(bx + 68, by + bh - 16 - bayOpenOffset);
+          cCtx.lineTo(bx + bw - 68, by + bh - 16 - bayOpenOffset);
+          cCtx.stroke();
+
+          // Articulated Arm & Gripper (100° Open -> 120° Closed)
+          const armLen = 48 + (state.arm / 69) * 32;
+          const gripOpen = Math.max(0.15, Math.min(1, (125 - state.gripper) / 25));
+          const ax = bx + bw / 2;
+          const ay = by + 62;
+          const tipY = ay - armLen;
+
+          cCtx.strokeStyle = '#f97316';
+          cCtx.lineWidth = 6;
+          cCtx.lineCap = 'round';
+          cCtx.beginPath();
+          cCtx.moveTo(ax, ay);
+          cCtx.lineTo(ax, tipY);
+          cCtx.stroke();
+
+          const spread = 6 + gripOpen * 14;
+          cCtx.strokeStyle = '#06b6d4';
+          cCtx.lineWidth = 3.5;
+          cCtx.beginPath();
+          cCtx.moveTo(ax - spread, tipY - 14);
+          cCtx.lineTo(ax - spread * 0.45, tipY);
+          cCtx.lineTo(ax + spread * 0.45, tipY);
+          cCtx.lineTo(ax + spread, tipY - 14);
+          cCtx.stroke();
+        };
+
+        const loop = (now) => {
+          const elapsed = now - state.modeStartMs;
+          const isEndgame = state.mode === 'ENDGAME_RED' || state.mode === 'ENDGAME_BLUE';
+          const endgameAlliance = state.mode === 'ENDGAME_BLUE' ? 'BLUE' : 'RED';
+          const endgameRemMs = isEndgame ? Math.max(0, 10000 - elapsed) : 0;
+
+          if (now - state.lastStepMs >= 90) {
+            state.animStep++;
+            state.lastStepMs = now;
+          }
+
+          let pose = 'NORMAL';
+          if (state.poseOverride !== 'AUTO') {
+            pose = state.poseOverride;
+          } else if (state.mode === 'IDLE') {
+            pose = 'HEART';
+          } else if (isEndgame) {
+            pose = endgameRemMs <= 1000 ? 'HEART' : 'FURY';
+          } else {
+            if (!state.introSkipped && elapsed < 2500) pose = 'SMILE';
+            else if (!state.introSkipped && elapsed < 4300) pose = 'WINK';
+            else if (now < state.dizzyUntilMs) pose = 'DIZZY';
+            else if (state.gripperClosed) pose = 'EATING';
+            else if (Math.abs(state.throttle) >= 0.55) pose = 'FAST';
+            else pose = 'NORMAL';
+          }
+
+          if (pose === 'NORMAL' || pose === 'FAST') {
+            if (!state.blinking && now >= state.nextBlinkMs) {
+              state.blinking = true;
+              state.blinkClosing = true;
+            }
+            if (state.blinking) {
+              if (state.blinkClosing) {
+                state.blinkVal += 0.16;
+                if (state.blinkVal >= 1) { state.blinkVal = 1; state.blinkClosing = false; }
+              } else {
+                state.blinkVal -= 0.14;
+                if (state.blinkVal <= 0) {
+                  state.blinkVal = 0;
+                  state.blinking = false;
+                  state.nextBlinkMs = now + 2400 + Math.random() * 2000;
+                }
+              }
+            }
+          } else {
+            state.blinkVal = 0;
+            state.blinking = false;
+          }
+
+          const targetGx = (pose === 'NORMAL' || pose === 'FAST' || pose === 'FURY') ? (state.turn * 9) : 0;
+          const targetGy = (pose === 'NORMAL' || pose === 'FAST')
+            ? (-state.throttle * 4)
+            : (pose === 'FURY' ? (Math.sin(now * 0.045) * 1.5 - state.throttle * 2.5) : 0);
+
+          state.curGazeX += (targetGx - state.curGazeX) * 0.35;
+          state.curGazeY += (targetGy - state.curGazeY) * 0.35;
+          const gx = Math.round(state.curGazeX);
+          const gy = Math.round(state.curGazeY);
+
+          drawOledEye(lCtx, pose, gx, gy, state.blinkVal, state.animStep);
+          drawOledEye(rCtx, pose, gx, gy, state.blinkVal, state.animStep);
+
+          const moveMag = Math.max(Math.abs(state.throttle), Math.abs(state.turn));
+          const isFast = moveMag >= 0.55;
+          const headColor = state.mode === 'IDLE' ? '#1e293b' : (isFast ? '#22c55e' : '#a855f7');
+
+          let bottomColorFn;
+          let ledText = isFast ? 'GREEN (FAST ≥ 0.55)' : 'PURPLE (CALM)';
+          let badgeText = `${state.mode} · ${isFast ? 'FAST' : 'CALM'}`;
+
+          if (state.mode === 'IDLE') {
+            const hueBase = (now * 0.09) % 360;
+            bottomColorFn = (i) => hsvToCss(hueBase + i * 9);
+            ledText = 'RAINBOW AURA (CORE 1)';
+            badgeText = 'IDLE · RAINBOW AURA';
+            endgameBadge.classList.add('hidden');
+          } else if (isEndgame) {
+            const blinkInterval = 50 + (300 * endgameRemMs) / 10000;
+            if (now - state.lastStrobeMs >= blinkInterval) {
+              state.blinkOn = !state.blinkOn;
+              state.lastStrobeMs = now;
+            }
+            const warnHex = endgameAlliance === 'BLUE' ? '#2563eb' : '#ef4444';
+            bottomColorFn = () => (state.blinkOn ? warnHex : '#0f172a');
+            ledText = `${endgameAlliance} STROBE (${Math.round(blinkInterval)}ms)`;
+            badgeText = `ENDGAME · ${endgameAlliance}`;
+            endgameBadge.classList.remove('hidden');
+            endgameBadge.textContent = endgameRemMs <= 0
+              ? 'MATCH ENDED · HEART FROZEN'
+              : `ENDGAME ${endgameAlliance}: ${(endgameRemMs / 1000).toFixed(1)}s`;
+          } else {
+            bottomColorFn = () => headColor;
+            endgameBadge.classList.add('hidden');
+          }
+
+          drawChassis(headColor, bottomColorFn);
+
+          const frozen = (state.mode === 'IDLE' || (isEndgame && endgameRemMs <= 1000)) && state.poseOverride === 'AUTO';
+          oledLabel.textContent = frozen
+            ? 'POSE: HEART ♥ · I2C 0: FROZEN (GYRO FREE)'
+            : `POSE: ${pose} · I2C 0 ACTIVE`;
+          ledLabel.textContent = ledText;
+          modeBadge.textContent = badgeText;
+
+          requestAnimationFrame(loop);
+        };
+
+        syncModeUI();
+        syncPoseUI();
+        requestAnimationFrame(loop);
+      })();
+
+      // ==================== 5. CRAZY KINETIC 3-RIBBON SCROLL COLLAGE (ZERO TITLES, ZERO COUNTERS) ====================
+      (() => {
+        const stage = document.getElementById('kineticStage');
+        const rows = [
+          document.getElementById('kineticRow1'),
+          document.getElementById('kineticRow2'),
+          document.getElementById('kineticRow3')
+        ];
+        const lightbox = document.getElementById('outreachLightbox');
+        const lbImg = document.getElementById('lbImg');
+        const lbClose = document.getElementById('lbClose');
+        const lbPrev = document.getElementById('lbPrev');
+        const lbNext = document.getElementById('lbNext');
+        if (!stage || !rows[0]) return;
+
+        const sizeClasses = ['tile-size-a', 'tile-size-b', 'tile-size-c', 'tile-size-d', 'tile-size-e'];
+        const tilts = [-3.5, 2.5, -2, 3.8, -3, 3.2, -2.8, 2.2, -3.6, 2.6, -2.4, 3.5, -3.2, 2.8, -2.2];
+        const yOffsets = [8, -10, 6, -8, 10, -6, 12, -8, 6, -10, 10, -8, 4, -12, 8];
+
+        const resolvedUrls = new Array(15).fill(null);
+        let activeIndex = 0;
+
+        for (let i = 1; i <= 15; i++) {
+          const idx = i - 1;
+          const rowIdx = Math.floor(idx / 5);
+          const tile = document.createElement('div');
+          tile.className = `kinetic-tile ${sizeClasses[(idx + rowIdx * 2) % sizeClasses.length]}`;
+          tile.style.setProperty('--tilt', `${tilts[idx]}deg`);
+          tile.style.setProperty('--yoff', `${yOffsets[idx]}px`);
+          tile.setAttribute('tabindex', '0');
+          tile.setAttribute('role', 'button');
+
+          // ZERO titles, ZERO captions, ZERO counters inside tile
+          tile.innerHTML = `
+            <img class="img-cover" alt="" loading="lazy" />
+            <img class="img-full" alt="" aria-hidden="true" loading="lazy" />
+            <div class="tile-fallback hidden absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-black flex items-center justify-center">
+              <div class="w-10 h-10 rounded-full border border-orange-500/40 bg-orange-500/10 flex items-center justify-center">
+                <svg class="w-5 h-5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                </svg>
+              </div>
+            </div>
+          `;
+
+          const coverImg = tile.querySelector('.img-cover');
+          const fullImg = tile.querySelector('.img-full');
+          const fallback = tile.querySelector('.tile-fallback');
+          const candidates = [`${i}.jpg`, `${i}.jpeg`, `${i}.png`, `${i}.JPG`, `${i}.JPEG`];
+          let cIdx = 0;
+
+          coverImg.addEventListener('error', () => {
+            cIdx++;
+            if (cIdx < candidates.length) {
+              coverImg.src = candidates[cIdx];
+            } else {
+              coverImg.classList.add('hidden');
+              fullImg.classList.add('hidden');
+              fallback.classList.remove('hidden');
+            }
+          });
+
+          coverImg.addEventListener('load', () => {
+            resolvedUrls[idx] = coverImg.src;
+            fullImg.src = coverImg.src;
+            coverImg.classList.remove('hidden');
+            fullImg.classList.remove('hidden');
+            fallback.classList.add('hidden');
+          });
+
+          coverImg.src = candidates[0];
+
+          const openTile = () => openLightbox(idx);
+          tile.addEventListener('click', openTile);
+          tile.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openTile();
+            }
+          });
+
+          rows[rowIdx].appendChild(tile);
+        }
+
+        // Smooth GPU-accelerated kinetic parallax scroll loop (Row 1 left, Row 2 right, Row 3 left)
+        let curShift = 0;
+        let curTiltX = 0;
+        const animateParallax = () => {
+          if (window.innerWidth >= 640) {
+            const rect = stage.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            // Normalized progress (-1 when below viewport, 0 at center, +1 when above)
+            const centerOffset = (rect.top + rect.height / 2 - vh / 2) / (vh * 0.85);
+            const clamped = Math.max(-1.2, Math.min(1.2, centerOffset));
+            const targetShift = clamped * 115; // px horizontal kinetic glide
+            const targetTiltX = clamped * 4.5; // subtle 3D perspective tilt
+
+            curShift += (targetShift - curShift) * 0.09;
+            curTiltX += (targetTiltX - curTiltX) * 0.09;
+
+            rows.forEach((row) => {
+              const dir = parseFloat(row.dataset.dir || '1');
+              const tx = (curShift * dir).toFixed(2);
+              const rx = curTiltX.toFixed(2);
+              row.style.transform = `translate3d(${tx}px, 0, 0) rotateX(${rx}deg)`;
+            });
+          } else {
+            rows.forEach((row) => { row.style.transform = 'none'; });
+          }
+          requestAnimationFrame(animateParallax);
+        };
+        requestAnimationFrame(animateParallax);
+
+        // Clean Lightbox (ONLY the photo — no titles, no counters)
+        const updateLightbox = () => {
+          lbImg.src = resolvedUrls[activeIndex] || `${activeIndex + 1}.jpg`;
+        };
+
+        const openLightbox = (index) => {
+          activeIndex = index;
+          updateLightbox();
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        };
+
+        const closeLightbox = () => {
+          lightbox.classList.add('hidden');
+          lightbox.classList.remove('flex');
+          document.body.style.overflow = '';
+        };
+
+        lbClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        lbPrev.addEventListener('click', () => {
+          activeIndex = (activeIndex - 1 + 15) % 15;
+          updateLightbox();
+        });
+        lbNext.addEventListener('click', () => {
+          activeIndex = (activeIndex + 1) % 15;
+          updateLightbox();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (lightbox.classList.contains('hidden')) return;
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowLeft') { activeIndex = (activeIndex - 1 + 15) % 15; updateLightbox(); }
+          else if (e.key === 'ArrowRight') { activeIndex = (activeIndex + 1) % 15; updateLightbox(); }
+        });
+      })();
+
+      // ==================== 6. 4-VIEW JERSEY SHOWCASE ====================
+      (() => {
+        const jerseyPhoto = document.getElementById('jerseyPhoto');
+        const jerseyFallback = document.getElementById('jerseyFallback');
+        const jerseyExpected = document.getElementById('jerseyExpectedFile');
+        const jerseySvgSub = document.getElementById('jerseySvgSub');
+        const tabs = document.querySelectorAll('.jersey-tab');
+
+        let candidates = [];
+        let cIdx = 0;
+
+        const loadView = (view) => {
+          candidates = [
+            `jersey_${view}.jpeg`, `jersey_${view}.jpg`, `jersey_${view}.png`,
+            `${view}.jpeg`, `${view}.jpg`, `${view}.png`
+          ];
+          cIdx = 0;
+          jerseyExpected.textContent = `jersey_${view}.jpeg`;
+          jerseySvgSub.textContent = view.toUpperCase();
+          jerseyPhoto.classList.remove('hidden');
+          jerseyFallback.classList.add('hidden');
+          jerseyPhoto.src = candidates[0];
+
+          tabs.forEach((t) => {
+            const active = t.dataset.jview === view;
+            t.className = active
+              ? 'jersey-tab px-3.5 py-1.5 rounded-lg border border-orange-500 bg-orange-600 text-white font-mono text-xs font-semibold transition'
+              : 'jersey-tab px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-orange-500 font-mono text-xs font-semibold transition';
+          });
+        };
+
+        jerseyPhoto.addEventListener('error', () => {
+          cIdx++;
+          if (cIdx < candidates.length) {
+            jerseyPhoto.src = candidates[cIdx];
+          } else {
+            jerseyPhoto.classList.add('hidden');
+            jerseyFallback.classList.remove('hidden');
+          }
+        });
+
+        jerseyPhoto.addEventListener('load', () => {
+          jerseyPhoto.classList.remove('hidden');
+          jerseyFallback.classList.add('hidden');
+        });
+
+        tabs.forEach((t) => t.addEventListener('click', () => loadView(t.dataset.jview)));
+        loadView('front');
+      })();
+
+      // ==================== 7. 18 SEARCHABLE ENGINEERING FAQS ====================
+      (() => {
+        const FAQS = [
+          { q: '01. When will the Competition Robot be revealed?', a: 'Our official crest (logo.jpeg) is live, while our final competition robot build stays under wraps until the NRL 2026 Nationals on December 12–13 (starting 10:00 AM IST in Bengaluru).' },
+          { q: '02. Who is on Team NRL-BLAZE (#347)?', a: 'Our 3-member student squad consists of Nitin (Team Captain, Mechanical Lead & Driver, #07), Karthika (Human Player & Electrical Lead, #8), and Ranjana (Social Lead & Drive Strategist, #18), mentored by Prajwal C and Vignesh C at the Amazon Future Engineer Makerspace.' },
+          { q: '03. Why do both 1.3" OLED eyes share address 0x3C on I2C 0?', a: 'Wiring both SH1106G displays in parallel on 0x3C lets a single I2C frame buffer update both eyes simultaneously, halving I2C bus traffic while keeping both screens perfectly synchronized.' },
+          { q: '04. Why are the mascot eyes drawn as a 60×60 square on a 128×64 OLED?', a: 'Locking the mascot outer frame to a centered 60×60 square preserves its true 1:1 proportions—smooth R=20 rounded top-right/bottom-left corners and crisp 11×11 stepped top-left/bottom-right notches—without stretching horizontally.' },
+          { q: '05. How do the eyes stay frozen on a Heart after TeleOp ends without blocking the IMU?', a: 'SH1106G OLEDs have built-in GDDRAM. One second before the 2m30s match ends (at 149s), the firmware draws the Heart pose once and sets eyesFrozen = true, stopping all I2C 0 writes so the screen holds the Heart while leaving the bus free for the gyroscope.' },
+          { q: '06. What triggers the Eating and Dizzy eye animations?', a: 'Closing the gripper with BTN_RB (120°) switches both eyes into an animated chomping Eating pose. Dropping rapidly from high speed (>= 0.60) to near-stop (<= 0.15) within 350 ms triggers a spinning Dizzy spiral for 1.6 seconds.' },
+          { q: '07. How does the dirty-frame gate protect drivetrain latency?', a: 'OLED updates are throttled and skipped completely whenever the pose, gaze coordinates, and blink step have not changed—preventing I2C transfers from slowing down TankDrive motor updates.' },
+          { q: '08. How does pupil steering work during TeleOp?', a: 'Right-X steering shifts the mascot eyeball smoothly across the 60×60 frame using a 0.12 deadzone, while high Left-Y throttle (>= 0.55) narrows the eye into a focused FAST stance.' },
+          { q: '09. How are the 46 NeoPixels arranged on the robot?', a: '40 NeoPixels wrap around all four sides of the chassis base (DIGITAL_D2) for 360° visibility, paired with 6 front headlights (3 Left on DIGITAL_D3, 3 Right on DIGITAL_D1).' },
+          { q: '10. Why does the idle rainbow run on FreeRTOS Core 1 with a mutex?', a: 'Pinning idleAuraTask to Core 1 keeps the smooth rainbow animation active outside TeleOp while ledMutex and an atomic flag guarantee clean handover when NRL_RED or NRL_BLUE starts.' },
+          { q: '11. How does the final 10-second Endgame warning work?', a: 'At 2m20s, the 40-LED base aura begins strobing in the selected alliance color (Red or Blue), accelerating linearly from 350 ms down to 50 ms so the driver and human player feel the countdown immediately.' },
+          { q: '12. Why are there separate NRL_RED and NRL_BLUE OpModes?', a: 'Both inherit from one shared NRLAllianceTeleOp C++ base class and pass only their alliance warning RGB color—giving zero duplicated code and instant alliance selection on the Driver Station.' },
+          { q: '13. Why is settleMs set to 0 on all three HexaServos?', a: 'Setting settleMs = 0 removes blocking delays on init and movement, giving Nitin instant snap response for the Arm (0°/69°), Gripper (100°/120°), and Bay (0°/55°/75°).' },
+          { q: '14. How is the 5V regulator protected with 46 LEDs and 3 servos?', a: 'NeoPixel brightness is capped at 120/255 in firmware and solid purple/green/red/blue modes avoid full-white current spikes while servos are under load.' },
+          { q: '15. What happens when TeleOp stops?', a: 'stop() immediately halts TankDrive, detaches all three servos to prevent stalling heat, freezes the Heart eyes on both OLEDs, turns off the headlights, and resumes the Core 1 idle rainbow.' },
+          { q: '16. What did Team NRL-BLAZE do during School STEM Outreach?', a: 'We visited local schools with our robot to run live TeleOp demonstrations, walk students through ESP32-S3 microcontrollers, servos, NeoPixels, and OLED programming, and host interactive Q&A sessions backed by Amazon Future Engineer Makerspace.' },
+          { q: '17. Why are the squad introduction videos in 1:1 square format?', a: 'Each member recorded a concise 30-second square clip compressed under GitHub’s 25 MB limit so all three videos load quickly on mobile data directly from the repository.' },
+          { q: '18. What is the philosophy behind Team NRL-BLAZE #347?', a: 'Clean, disciplined student engineering—combining reliable mechanical execution, deterministic embedded C++ firmware, community STEM outreach, and unmistakable on-field personality.' }
+        ];
+
+        const faqList = document.getElementById('faqList');
+        const faqSearch = document.getElementById('faqSearch');
+
+        const renderFaqs = (filter = '') => {
+          const term = filter.trim().toLowerCase();
+          const items = FAQS.filter((f) => !term || f.q.toLowerCase().includes(term) || f.a.toLowerCase().includes(term));
+          faqList.innerHTML = items.map((f) => `
+            <details class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/75 px-5 py-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition shadow-sm">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-sm text-slate-900 dark:text-white">
+                <span>${f.q}</span>
+                <span class="font-mono text-orange-500 dark:text-orange-400 group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">${f.a}</p>
+            </details>
+          `).join('') || '<div class="text-sm text-slate-500 font-mono p-4">No matching FAQs found.</div>';
+        };
+
+        renderFaqs();
+        faqSearch.addEventListener('input', (e) => renderFaqs(e.target.value));
+      })();
+    });
+  </script>
+</body>
+</html>
